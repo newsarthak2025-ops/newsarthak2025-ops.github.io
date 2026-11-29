@@ -7,14 +7,16 @@
   <title>Study Peak — Focus &amp; Group Study Arena</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.0.7/dist/blazeface.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       color-scheme: dark;
+      --ui-alpha: 0.48;
+      --ui-panel-alpha: 0.78;
+      --ui-timer-alpha: 0.20;
+      --ui-s2-alpha: 0.10;
     }
     * {
       box-sizing: border-box;
@@ -45,25 +47,23 @@
     }
     /* Crisp translucent glass panels that preserve background visibility */
     .glass-pill {
-      background: rgba(8, 12, 22, 0.56);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.42);
+      background: rgba(8, 12, 22, var(--ui-alpha));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.34);
     }
     .glass-panel {
-      background: rgba(8, 12, 24, 0.82);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      background: rgba(8, 12, 24, var(--ui-panel-alpha));
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 16px 44px rgba(0, 0, 0, 0.58);
     }
     .glass-timer {
-      background: rgba(8, 12, 22, 0.14);
-      backdrop-filter: blur(3px);
-      -webkit-backdrop-filter: blur(3px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
+      background: rgba(8, 12, 22, var(--ui-timer-alpha));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.28);
+    }
+    #liveWallpaperCanvas, #bgVideo, #bgSlideshowWrap {
+      transform: translateZ(0);
+      will-change: transform;
     }
     /* Custom range sliders */
     input[type="range"] {
@@ -91,7 +91,8 @@
     }
     /* Interactive button physics */
     .btn-pop {
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.14s ease, border-color 0.14s ease;
+      will-change: transform;
     }
     .btn-pop:hover:not(:disabled) {
       transform: translateY(-1px);
@@ -157,7 +158,7 @@
     }
 
     /* ===== Page 2: Focus Shield ===== */
-    #shScroller{position:fixed;inset:0;z-index:25;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y proximity;overscroll-behavior:contain;pointer-events:none;scroll-behavior:smooth}
+    #shScroller{position:fixed;inset:0;z-index:25;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;pointer-events:none}
     #shSpacer{height:100dvh;scroll-snap-align:start;pointer-events:none}
     #shPage2,#shPage3{height:100dvh;display:flex;flex-direction:column;scroll-snap-align:start;pointer-events:auto;background:transparent;padding-bottom:env(safe-area-inset-bottom)}
     #shPage2>.sticky,#shPage3>.sticky{flex:none}
@@ -176,12 +177,20 @@
     .yt-thumb{position:relative;width:7.2rem;aspect-ratio:16/9;border-radius:.55rem;overflow:hidden;flex:none;background:rgba(0,0,0,.5)}
     .yt-thumb img{width:100%;height:100%;object-fit:cover;display:block}
     .yt-dur{position:absolute;bottom:3px;right:3px;background:rgba(0,0,0,.82);color:#fff;font-family:'JetBrains Mono',monospace;font-size:.58rem;font-weight:700;padding:1px 4px;border-radius:4px}
+    .yt-search-shell{display:flex;align-items:center;width:100%;max-width:680px;margin:0 auto;border-radius:9999px;background:rgba(0,0,0,.64);border:1px solid rgba(255,255,255,.2);box-shadow:0 8px 28px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+    .yt-search-shell:focus-within{border-color:rgba(34,211,238,.65);background:rgba(0,0,0,.76);box-shadow:0 10px 32px rgba(0,0,0,.82),0 0 0 2px rgba(34,211,238,.18)}
+    .yt-search-input{flex:1;min-width:0;background:transparent!important;border:0!important;outline:none;padding:.52rem .75rem .52rem 1.05rem;font-size:.82rem;color:#f4f4f5;user-select:text}
+    .yt-search-input::placeholder{color:rgba(212,212,216,.65)}
+    .yt-search-clear{background:transparent;border:0;color:#a1a1aa;padding:.35rem .5rem;font-size:.85rem;cursor:pointer;line-height:1}
+    .yt-search-clear:hover{color:#fff}
+    .yt-search-btn{height:100%;padding:.52rem 1.15rem;background:rgba(255,255,255,.1);border:0;border-left:1px solid rgba(255,255,255,.15);color:#f4f4f5;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.35rem;transition:background .16s ease}
+    .yt-search-btn:hover{background:rgba(255,255,255,.2)}
     @media (max-width:960px){#shYtGrid{grid-template-columns:minmax(0,1fr)}#ytSideCol{max-height:none}}
     body header.fixed,body main.fixed,body .zen-hide,body #shPill,body #p1TopRight{opacity:calc(1 - var(--sh-p,0) * 1.6)!important}
     body.on-p2 header.fixed,body.on-p2 .zen-hide,body.on-p2 #shPill,body.on-p2 #p1TopRight,body.on-p2 main.fixed *{pointer-events:none!important}
     #shPill{transition:opacity .3s ease,transform .16s ease}
-    .sh-card{background:rgba(8,12,22,.14);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 32px rgba(0,0,0,.22);border-radius:1.5rem;padding:1rem;text-shadow:0 1px 8px rgba(0,0,0,.75)}
-    .sh-card .glass-pill{background:rgba(8,12,22,.2);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:none}
+    .sh-card{background:rgba(8,12,22,var(--ui-timer-alpha));border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 32px rgba(0,0,0,.22);border-radius:1.5rem;padding:1rem;text-shadow:0 1px 8px rgba(0,0,0,.75)}
+    .sh-card .glass-pill{background:rgba(8,12,22,.2);box-shadow:none}
     .sh-in{background:rgba(0,0,0,.18)!important}
     .sh-h{font-size:.8rem;font-weight:700;letter-spacing:.02em;margin-bottom:.15rem}
     .sh-sub{font-size:.7rem;color:#a1a1aa;margin-bottom:.7rem}
@@ -197,14 +206,14 @@
     .sh-ghost{padding:.24rem .5rem;font-size:.64rem;border-radius:.6rem}
     #shStage{position:relative;flex:1;min-height:0}
     .sh-hub{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;transition:opacity .3s ease,transform .3s ease;text-shadow:0 2px 14px rgba(0,0,0,.75)}
-    .sh-hub button{pointer-events:auto}
-    #shStage.has-open .sh-hub{opacity:0;transform:scale(.95)}
-    #shStage.has-open .sh-hub button{pointer-events:none}
+    .sh-hub button,.sh-hub #timerCore{pointer-events:auto}
+    #shStage.has-open .sh-hub{opacity:0;transform:scale(.95);pointer-events:none}
+    #shStage.has-open .sh-hub #timerCore,#shStage.has-open .sh-hub button{pointer-events:none}
     .sh-hs{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#a5f3fc;font-weight:600}
     .sh-ht{font-size:clamp(2.8rem,10vw,4.6rem);font-weight:800;line-height:1.05;color:#fff}
     .sh-hl{font-size:.7rem;color:#d4d4d8;margin-top:.2rem}
     .sh-node{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;gap:.2rem;width:4.5rem;background:none;border:0;color:inherit;cursor:pointer;touch-action:manipulation}
-    .sh-circ{width:3.4rem;height:3.4rem;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;background:rgba(8,12,22,.14);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 32px rgba(0,0,0,.22);transition:transform .28s cubic-bezier(.34,1.56,.64,1),border-color .2s ease,box-shadow .2s ease}
+    .sh-circ{width:3.4rem;height:3.4rem;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;background:rgba(8,12,22,.14);border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 32px rgba(0,0,0,.22);transition:transform .28s cubic-bezier(.34,1.56,.64,1),border-color .2s ease,box-shadow .2s ease}
     .sh-node:hover .sh-circ{transform:scale(1.08)}
     .sh-node:active .sh-circ{transform:scale(.94)}
     .sh-node.open .sh-circ{border-color:rgba(34,211,238,.75);box-shadow:0 0 0 3px rgba(34,211,238,.18),0 8px 32px rgba(0,0,0,.22)}
@@ -213,7 +222,10 @@
     .sh-node.p-tl{left:.75rem;top:.75rem}.sh-node.p-tr{right:.75rem;top:.75rem}
     .sh-node.p-l{left:.75rem;top:50%;transform:translateY(-50%)}.sh-node.p-r{right:.75rem;top:50%;transform:translateY(-50%)}
     .sh-node.p-bl{left:.75rem;bottom:.75rem}.sh-node.p-br{right:.75rem;bottom:.75rem}.sh-node.p-b{left:50%;bottom:.75rem;transform:translateX(-50%)}
-    .sh-panel{position:absolute;z-index:5;left:50%;top:50%;width:min(92%,440px);max-height:calc(100% - 1rem);overflow-y:auto;padding:0!important;background:rgba(8,12,22,.26);transform:translate(-50%,-50%) scale(.85);opacity:0;visibility:hidden;transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .24s ease,visibility 0s linear .34s}
+    #shPage2 .glass-timer,#shPage2 .sh-card{background:rgba(8,12,22,var(--ui-s2-alpha))!important;border-color:rgba(255,255,255,.11)}
+    #shPage2 .sh-circ{background:rgba(8,12,22,var(--ui-s2-alpha))!important}
+    .sh-panel{position:absolute;z-index:5;left:50%;top:50%;width:min(92%,440px);max-height:calc(100% - 1rem);overflow-y:auto;padding:0!important;background:rgba(8,12,22,calc(var(--ui-s2-alpha) + .08))!important;transform:translate(-50%,-50%) scale(.85);opacity:0;visibility:hidden;transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .24s ease,visibility 0s linear .34s}
+    #bgScreenFade{position:fixed;inset:0;z-index:3;background:#03060d;opacity:0;pointer-events:none;transition:opacity 0.24s ease-out}
     .sh-panel.open{transform:translate(-50%,-50%) scale(1);opacity:1;visibility:visible;transition-delay:0s}
     .sh-panel[data-from=tl]{transform-origin:0 0}.sh-panel[data-from=tr]{transform-origin:100% 0}.sh-panel[data-from=l]{transform-origin:0 50%}.sh-panel[data-from=r]{transform-origin:100% 50%}
     .sh-panel[data-from=bl]{transform-origin:0 100%}.sh-panel[data-from=br]{transform-origin:100% 100%}.sh-panel[data-from=b]{transform-origin:50% 100%}
@@ -231,10 +243,14 @@
   <!-- ================= FULLSCREEN BACKGROUND VISUAL LAYER ================= -->
   <div id="bgLayer" class="fixed inset-0 z-0 w-full h-[100dvh] overflow-hidden" style="background: radial-gradient(circle at 28% 22%, #0d2b3e 0%, #081226 55%, #05070d 100%);">
     <canvas id="liveWallpaperCanvas" class="fixed inset-0 w-full h-[100dvh] block"></canvas>
-    <video id="bgVideo" class="hidden fixed inset-0 w-full h-[100dvh] object-cover" loop muted playsinline webkit-playsinline="true" preload="auto"></video>
-    <video id="bgVideoB" class="hidden fixed inset-0 w-full h-[100dvh] object-cover" loop muted playsinline webkit-playsinline="true" preload="auto"></video>
-    <img id="bgImage" class="hidden fixed inset-0 w-full h-[100dvh] object-cover" alt="Custom wallpaper" />
-    <canvas id="wpTransitionCanvas" class="hidden fixed inset-0 w-full h-[100dvh] pointer-events-none z-[2]"></canvas>
+    <video id="bgVideo" class="hidden fixed inset-0 w-full h-[100dvh] object-cover" style="opacity:1;transition:opacity 0.45s ease-in-out;" muted playsinline webkit-playsinline="true" preload="auto"></video>
+    <div id="bgSlideshowWrap" class="hidden fixed inset-0 w-full h-[100dvh] bg-[#04060c] overflow-hidden">
+      <img id="bgImage" class="w-full h-full object-cover" style="opacity:0;transform:scale(1);transition:opacity 1.1s ease-in-out,transform 4.2s ease-out;" alt="Screen wallpaper" />
+      <div id="bgBlackCurtain" class="absolute inset-0 bg-black pointer-events-none" style="opacity:0.92;transition:opacity 1.1s ease-in-out;"></div>
+    </div>
+    <div id="bgScreenFade"></div>
+    <audio id="devScreenAudio" preload="auto" class="hidden"></audio>
+    <audio id="devScreenAudioB" preload="auto" class="hidden"></audio>
   </div>
 
   <!-- Autoplay audio unlock banner (only shown if browser blocks initial unmuted video audio) -->
@@ -284,74 +300,7 @@
     </button>
   </div>
 
-  <!-- ================= CENTER: ULTRA-CLEAN MINIMAL FOCUS TIMER ================= -->
-  <main class="fixed inset-0 z-10 pointer-events-none flex items-center justify-center p-4">
-    <section id="timerCore" class="pointer-events-auto glass-timer rounded-3xl px-5 py-4 sm:px-7 sm:py-5 flex flex-col items-center gap-3 max-w-[330px] w-full transition-all duration-300">
-      <!-- Timer Mode Pills -->
-      <div class="flex items-center gap-1 bg-black/15 p-1 rounded-full border border-white/10 text-[11px] font-semibold">
-        <button data-timer-mode="stopwatch" class="timer-mode-btn btn-pop px-2.5 py-1 rounded-full bg-cyan-500/25 text-cyan-200 border border-cyan-400/40">Stopwatch</button>
-        <button data-timer-mode="pomo25" class="timer-mode-btn btn-pop px-2.5 py-1 rounded-full text-zinc-300 hover:text-white border border-transparent">25/5</button>
-        <button data-timer-mode="deep50" class="timer-mode-btn btn-pop px-2.5 py-1 rounded-full text-zinc-300 hover:text-white border border-transparent">50/10</button>
-        <button data-timer-mode="alarm" class="timer-mode-btn btn-pop px-2.5 py-1 rounded-full text-zinc-300 hover:text-white border border-transparent">Alarm</button>
-      </div>
-
-      <!-- Custom Alarm Input Row (only visible in Alarm mode) -->
-      <div id="alarmInputRow" class="hidden flex items-center gap-2 text-xs">
-        <label for="alarmMinutesInput" class="text-zinc-300">Minutes:</label>
-        <input id="alarmMinutesInput" type="number" min="1" max="360" value="15" class="w-16 bg-black/50 border border-white/15 rounded-lg px-2 py-1 text-center font-mono text-cyan-200 focus:outline-none focus:border-cyan-400" />
-        <button id="previewAlarmBtn" class="btn-pop px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] text-cyan-200 flex items-center gap-1" title="Test Relaxing Chime">
-          <i data-lucide="bell-ring" class="w-3 h-3"></i> Test
-        </button>
-      </div>
-
-      <!-- Compact Orbital SVG Ring + Crisp Time Readout -->
-      <div class="relative w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center">
-        <svg class="w-full h-full -rotate-90" viewBox="0 0 180 180">
-          <circle cx="90" cy="90" r="78" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="5"></circle>
-          <circle id="timerProgressRing" cx="90" cy="90" r="78" fill="none" stroke="url(#ringGrad)" stroke-width="5" stroke-linecap="round" stroke-dasharray="490.09" stroke-dashoffset="490.09" class="transition-all duration-300"></circle>
-          <defs>
-            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#22d3ee" />
-              <stop offset="100%" stop-color="#818cf8" />
-            </linearGradient>
-          </defs>
-        </svg>
-        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span id="timerStatusPill" class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-white/10 text-zinc-300 mb-1">Ready</span>
-          <div id="timerDisplay" class="font-mono text-3xl sm:text-4xl font-extrabold tracking-tight text-white text-shadow-soft">00:00:00</div>
-          <span id="timerSubLabel" class="text-[11px] text-zinc-300/80 mt-1">Solo Session</span>
-        </div>
-      </div>
-
-      <!-- Controls -->
-      <div class="flex items-center gap-2.5">
-        <button id="timerToggleBtn" class="btn-pop px-5 py-2 rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-[0_0_20px_rgba(34,211,238,0.4)]">
-          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
-          <span id="timerToggleLabel">Start Focus</span>
-        </button>
-        <button id="timerResetBtn" class="btn-pop w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 flex items-center justify-center text-zinc-200" title="Reset & Log Session">
-          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <!-- Compact Session Metadata (Feeds 13-Column Systematic Logs Table) -->
-      <div class="w-full grid grid-cols-3 gap-1.5 pt-2 border-t border-white/10">
-        <select id="metaFocusType" title="Focus Type" class="bg-black/25 border border-white/10 rounded-lg px-2 py-1 text-[10.5px] text-zinc-100 outline-none focus:border-cyan-400">
-          <option value="Work">Work</option>
-          <option value="Study">Study</option>
-          <option value="Deep Code">Deep Code</option>
-          <option value="Exam Prep">Exam Prep</option>
-        </select>
-        <select id="metaLabel" title="Session Label" class="bg-black/25 border border-white/10 rounded-lg px-2 py-1 text-[10.5px] text-zinc-100 outline-none focus:border-cyan-400">
-          <option value="Focused Work">Focused Work</option>
-          <option value="Revision">Revision</option>
-          <option value="Problem Solving">Problem Solving</option>
-          <option value="Reading">Reading</option>
-        </select>
-        <input id="metaTag" type="text" value="General" maxlength="24" placeholder="Tag (e.g. DSA)" class="bg-black/25 border border-white/10 rounded-lg px-2 py-1 text-[10.5px] text-zinc-100 placeholder-zinc-400 outline-none focus:border-cyan-400" />
-      </div>
-    </section>
-  </main>
+  <!-- Screen 1 center is intentionally clean and unobstructed -->
 
   <!-- ================= BOTTOM-LEFT CORNER: COMPACT CAMERA GUARD + CRYSTAL MUSIC STUDIO ================= -->
   <div class="zen-hide fixed safe-bottom left-3 z-30 flex flex-col items-start gap-2 max-w-[calc(100vw-24px)]">
@@ -638,7 +587,7 @@
   </div>
 
   <!-- ================= MODAL: JOIN GROUP (ASK DISPLAY NAME) ================= -->
-  <div id="joinNameModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="joinNameModal" class="hidden fixed inset-0 z-50 bg-black/65  flex items-center justify-center p-4">
     <div class="glass-panel panel-pop rounded-2xl p-5 w-full max-w-sm flex flex-col gap-3.5">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-bold text-white">Join Study Group</h2>
@@ -657,7 +606,7 @@
   </div>
 
   <!-- ================= MODAL: PROFILE / GOOGLE SIGN-IN & EMAIL VERIFICATION ================= -->
-  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/65  flex items-center justify-center p-4">
     <div class="glass-panel panel-pop rounded-2xl p-5 w-full max-w-sm max-h-[88vh] overflow-y-auto flex flex-col gap-3">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
@@ -727,7 +676,7 @@
   </div>
 
   <!-- ================= MODAL: SETTINGS + DEVELOPER OPTION ================= -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/70  flex items-center justify-center p-4">
     <div class="glass-panel panel-pop rounded-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
       <!-- Header -->
       <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
@@ -751,6 +700,37 @@
       <div class="p-5 overflow-y-auto flex-1 flex flex-col gap-4">
         <!-- TAB 1: GENERAL & RELAXING ALARM -->
         <div id="settingsTabGeneral" class="flex flex-col gap-4">
+          <!-- Layout Transparency -->
+          <div class="flex flex-col gap-1.5 bg-black/25 border border-white/10 rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-white">Layout Transparency</span>
+              <span id="transparencyLabel" class="font-mono text-cyan-300">48% Transparent</span>
+            </div>
+            <input id="layoutTransparencySlider" type="range" min="10" max="92" step="2" value="48" class="w-full" />
+          </div>
+
+          <!-- YouTube Study Studio Controls (Moved from Web-Screen into Settings for a Cleaner Interface) -->
+          <div class="flex flex-col gap-2 bg-black/25 border border-white/10 rounded-xl p-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="youtube" class="w-3.5 h-3.5 text-rose-400"></i>
+                <span>YouTube Study Studio</span>
+              </span>
+              <span id="ytApiBadge" class="px-2 py-0.5 rounded-full text-[9.5px] font-mono bg-amber-500/20 text-amber-200 border border-amber-400/30">Curated Mode</span>
+            </div>
+            <button id="ytConnectGoogleBtn" class="btn-pop w-full py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-200 text-xs font-bold">Sync Google YouTube Account (Likes &amp; Subscriptions)</button>
+            <div class="flex flex-col gap-1.5 pt-2 border-t border-white/10">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[11px] font-semibold text-cyan-200">YouTube Data API v3 Key (Free Search — 0 Shorts)</span>
+                <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener noreferrer" class="text-[10px] text-cyan-300 underline">Get free key →</a>
+              </div>
+              <div class="flex gap-1.5">
+                <input id="ytApiKeyInput" type="password" class="sh-in flex-1 font-mono" placeholder="Paste AIzaSy... YouTube Data API v3 key" autocomplete="off" />
+                <button id="ytApiKeySave" class="btn-pop sh-btn">Save</button>
+                <button id="ytApiKeyClear" class="btn-pop sh-ghost">Clear</button>
+              </div>
+            </div>
+          </div>
           <div class="flex items-center justify-between">
             <div>
               <div class="text-xs font-semibold text-white">Interactive Button Sounds</div>
@@ -799,6 +779,10 @@
             <p class="text-[11px] text-zinc-400 leading-relaxed">
               Camera AI runs <strong>100% locally in your browser's OS sandbox</strong>. Zero camera snapshots, zero video frames, and zero Gemini API keys are used or uploaded. Only your display name, timer seconds, and group chat text sync to Firebase.
             </p>
+            <button id="ytClearPersonalDbBtn" class="btn-pop w-full py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 text-xs font-bold flex items-center justify-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Reset YouTube Search &amp; Watch History</span>
+            </button>
             <button id="deleteAllUserDataBtn" class="btn-pop w-full py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-200 text-xs font-bold flex items-center justify-center gap-1.5">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               <span>Delete My Account &amp; Wipe All Data (Local + Cloud)</span>
@@ -829,49 +813,72 @@
               <button id="devLockAgainBtn" class="text-[11px] text-zinc-300 hover:text-white underline">Lock</button>
             </div>
 
-            <!-- 2-Slot Wallpaper Selector: Timer OFF Screen vs Timer ON Screen -->
+            <!-- 3-Screen Visual & Music Selector (Screen 1, Screen 2, Screen 3) -->
             <div class="flex flex-col gap-2 bg-black/35 border border-white/10 rounded-xl p-2.5">
               <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold text-white">Select Wallpaper Slot to Edit</span>
-                <span class="text-[10px] text-emerald-300 font-mono">CPU Saver Active</span>
+                <span class="text-[11px] font-bold text-white">Select Web-Screen to Configure</span>
+                <span class="text-[10px] text-emerald-300 font-mono">3 Independent Screens</span>
               </div>
-              <div class="grid grid-cols-2 gap-1.5">
-                <button id="devSlotOffBtn" data-wp-slot="timerOff" class="dev-slot-btn btn-pop px-2.5 py-2 rounded-xl border text-left bg-cyan-500/20 border-cyan-400/50 text-cyan-100">
-                  <div class="text-[11px] font-bold">⏸ Timer OFF Screen</div>
-                  <div id="devSlotOffSummary" class="text-[10px] text-zinc-300 truncate mt-0.5">Aurora Sky</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button id="devScreen1Btn" data-wp-slot="screen1" class="dev-slot-btn btn-pop px-2 py-2 rounded-xl border text-left bg-cyan-500/20 border-cyan-400/50 text-cyan-100">
+                  <div class="text-[10.5px] font-bold">1. Main Screen</div>
+                  <div id="devScreen1Summary" class="text-[9.5px] text-zinc-300 truncate mt-0.5">Aurora Sky</div>
                 </button>
-                <button id="devSlotOnBtn" data-wp-slot="timerOn" class="dev-slot-btn btn-pop px-2.5 py-2 rounded-xl border text-left bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10">
-                  <div class="text-[11px] font-bold">▶ Timer ON Screen</div>
-                  <div id="devSlotOnSummary" class="text-[10px] text-zinc-400 truncate mt-0.5">Deep Cosmos</div>
+                <button id="devScreen2Btn" data-wp-slot="screen2" class="dev-slot-btn btn-pop px-2 py-2 rounded-xl border text-left bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10">
+                  <div class="text-[10.5px] font-bold">2. Timer Screen</div>
+                  <div id="devScreen2Summary" class="text-[9.5px] text-zinc-400 truncate mt-0.5">Deep Cosmos</div>
+                </button>
+                <button id="devScreen3Btn" data-wp-slot="screen3" class="dev-slot-btn btn-pop px-2 py-2 rounded-xl border text-left bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10">
+                  <div class="text-[10.5px] font-bold">3. YouTube</div>
+                  <div id="devScreen3Summary" class="text-[9.5px] text-zinc-400 truncate mt-0.5">Abyssal Wave</div>
                 </button>
               </div>
             </div>
 
             <!-- Built-In Animated Wallpaper Presets -->
             <div class="flex flex-col gap-2">
-              <span class="text-xs font-bold text-white">Built-In Live Visuals</span>
+              <span class="text-xs font-bold text-white">Built-In Live Visuals (Active Screen)</span>
               <div id="wpPresetGrid" class="grid grid-cols-3 gap-2"></div>
             </div>
 
-            <!-- Import Custom Video / Photo -->
+            <!-- Import 1 MP4 Video OR Multiple Photos (Cinematic Black-Fade Slideshow) -->
             <div class="flex flex-col gap-2 pt-2 border-t border-white/10">
-              <span class="text-xs font-bold text-white">Import Background Video or Photo</span>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-white">Screen Visuals (1 Video Max / Multiple Photos)</span>
+                <button id="devClearPhotosBtn" class="text-[10px] text-rose-300 hover:underline">Clear Photos</button>
+              </div>
               <div class="grid grid-cols-2 gap-2">
                 <label class="btn-pop cursor-pointer flex items-center justify-center gap-1.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-xs font-semibold text-cyan-200">
                   <i data-lucide="film" class="w-3.5 h-3.5"></i>
-                  <span>Upload Video</span>
-                  <input id="devVideoFileInput" type="file" accept="video/*" class="hidden" />
+                  <span>Upload 1 MP4</span>
+                  <input id="devVideoFileInput" type="file" accept="video/mp4,video/*" class="hidden" />
                 </label>
                 <label class="btn-pop cursor-pointer flex items-center justify-center gap-1.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-xs font-semibold text-indigo-200">
-                  <i data-lucide="image" class="w-3.5 h-3.5"></i>
-                  <span>Upload Photo</span>
-                  <input id="devImageFileInput" type="file" accept="image/*" class="hidden" />
+                  <i data-lucide="images" class="w-3.5 h-3.5"></i>
+                  <span>+ Add Photos</span>
+                  <input id="devImageFileInput" type="file" accept="image/*" multiple class="hidden" />
                 </label>
               </div>
+              <div id="devPhotoList" class="flex flex-wrap gap-1.5"></div>
               <div class="flex items-center gap-1.5 mt-1">
-                <input id="devMediaUrlInput" type="url" placeholder="Or paste direct HTTPS video (.mp4/.webm) / photo URL..." class="flex-1 bg-black/50 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400" />
+                <input id="devMediaUrlInput" type="url" placeholder="Or paste HTTPS video (.mp4) or photo URL..." class="flex-1 bg-black/50 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400" />
                 <button id="devApplyUrlBtn" class="btn-pop px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/20 text-xs font-semibold text-white">Apply</button>
               </div>
+            </div>
+
+            <!-- Multiple Custom Background Music (MP3) Per Screen (Overrides Video Audio!) -->
+            <div class="flex flex-col gap-2 pt-2 border-t border-white/10">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-white">Screen Custom Music Playlist (MP3)</span>
+                <button id="devClearMusicBtn" class="text-[10px] text-rose-300 hover:underline">Clear Music</button>
+              </div>
+              <p class="text-[10.5px] text-zinc-400 leading-snug">Upload multiple MP3s — tracks switch automatically when one ends. If custom music is added alongside an MP4 video, custom music plays and the video's audio stays shut.</p>
+              <label class="btn-pop cursor-pointer flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-semibold text-emerald-200">
+                <i data-lucide="music" class="w-3.5 h-3.5"></i>
+                <span>+ Upload Custom Music (MP3 / Audio)</span>
+                <input id="devMusicFileInput" type="file" accept="audio/mpeg,audio/*" multiple class="hidden" />
+              </label>
+              <div id="devMusicList" class="flex flex-col gap-1"></div>
             </div>
 
             <!-- Global Live Sync Configuration -->
@@ -910,7 +917,7 @@
   </div>
 
   <!-- ================= MODAL: CAMERA REQUIRED REMINDER ================= -->
-  <div id="cameraRequiredModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="cameraRequiredModal" class="hidden fixed inset-0 z-50 bg-black/65  flex items-center justify-center p-4">
     <div class="glass-panel panel-pop rounded-2xl p-5 w-full max-w-sm flex flex-col gap-3.5 border border-rose-400/35">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2 text-rose-300">
@@ -939,7 +946,7 @@
   </div>
 
   <!-- ================= MODAL: SYSTEMATIC TIMER LOGS TABLE & DAILY PROGRESS GRAPH ================= -->
-  <div id="datasetModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+  <div id="datasetModal" class="hidden fixed inset-0 z-50 bg-black/75  flex items-center justify-center p-3 sm:p-6">
     <div class="glass-panel panel-pop rounded-3xl max-w-[1280px] w-full max-h-[90vh] flex flex-col overflow-hidden">
       <div class="p-4 sm:p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -1009,7 +1016,7 @@
 
 
   <!-- ================= PAGE 1 -> PAGE 2 SCROLL PILL ================= -->
-  <button id="shPill" class="safe-bottom fixed left-1/2 -translate-x-1/2 z-30 glass-pill btn-pop rounded-full px-4 py-1.5 text-xs font-medium text-cyan-200">↓ Focus Shield &amp; Regain Suite</button>
+  <button id="shPill" class="safe-bottom fixed left-1/2 -translate-x-1/2 z-30 glass-pill btn-pop rounded-full px-4 py-1.5 text-xs font-medium text-cyan-200">↓ Timer &amp; Focus Shield</button>
 
   <!-- ================= PAGE 2: FOCUS SHIELD & STUDENT COMMAND CENTER ================= -->
   <div id="shScroller">
@@ -1024,11 +1031,72 @@
         <div class="flex items-center gap-1.5"><button id="shToYtBtn" class="btn-pop sh-btn">↓ YouTube Studio</button><button id="shBack" class="btn-pop sh-ghost">↑ Back to Focus Canvas</button></div>
       </div>
       <div id="shStage">
-        <div class="sh-hub">
-          <div id="shHubState" class="sh-hs">Ready to focus</div>
-          <div id="shHubTime" class="sh-ht font-mono">00:00</div>
-          <div id="shHubLock" class="sh-hl">Strict off</div>
-          <div class="flex gap-1.5 mt-3 justify-center"><button id="shPomo25" class="btn-pop sh-btn">25 / 5</button><button id="shHubToggle" class="btn-pop sh-btn !px-5">Start</button><button id="shPomo50" class="btn-pop sh-btn">50 / 10</button></div>
+        <div class="sh-hub p-4">
+          <section id="timerCore" class="pointer-events-auto glass-timer rounded-3xl px-5 py-4 sm:px-7 sm:py-5 flex flex-col items-center gap-3 max-w-[330px] w-full transition-all duration-300">
+      <!-- Timer Mode Pills -->
+      <div class="flex items-center gap-1 bg-black/15 p-1 rounded-full border border-white/10 text-[11px] font-semibold">
+        <button data-timer-mode="stopwatch" class="timer-mode-btn btn-pop px-2.5 py-1 rounded-full bg-cyan-500/25 text-cyan-200 border border-cyan-400/40">Stopwatch</button>
+        <button data-timer-mode="pomo25" class="timer-mode-btn btn-pop px-2.5 py-1 rounded-full text-zinc-300 hover:text-white border border-transparent">25/5</button>
+        <button data-timer-mode="deep50" class="timer-mode-btn btn-pop px-2.5 py-1 rounded-full text-zinc-300 hover:text-white border border-transparent">50/10</button>
+        <button data-timer-mode="alarm" class="timer-mode-btn btn-pop px-2.5 py-1 rounded-full text-zinc-300 hover:text-white border border-transparent">Alarm</button>
+      </div>
+
+      <!-- Custom Alarm Input Row (only visible in Alarm mode) -->
+      <div id="alarmInputRow" class="hidden flex items-center gap-2 text-xs">
+        <label for="alarmMinutesInput" class="text-zinc-300">Minutes:</label>
+        <input id="alarmMinutesInput" type="number" min="1" max="360" value="15" class="w-16 bg-black/50 border border-white/15 rounded-lg px-2 py-1 text-center font-mono text-cyan-200 focus:outline-none focus:border-cyan-400" />
+        <button id="previewAlarmBtn" class="btn-pop px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] text-cyan-200 flex items-center gap-1" title="Test Relaxing Chime">
+          <i data-lucide="bell-ring" class="w-3 h-3"></i> Test
+        </button>
+      </div>
+
+      <!-- Compact Orbital SVG Ring + Crisp Time Readout -->
+      <div class="relative w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center">
+        <svg class="w-full h-full -rotate-90" viewBox="0 0 180 180">
+          <circle cx="90" cy="90" r="78" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="5"></circle>
+          <circle id="timerProgressRing" cx="90" cy="90" r="78" fill="none" stroke="url(#ringGrad)" stroke-width="5" stroke-linecap="round" stroke-dasharray="490.09" stroke-dashoffset="490.09" class="transition-all duration-300"></circle>
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#22d3ee" />
+              <stop offset="100%" stop-color="#818cf8" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+          <span id="timerStatusPill" class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-white/10 text-zinc-300 mb-1">Ready</span>
+          <div id="timerDisplay" class="font-mono text-3xl sm:text-4xl font-extrabold tracking-tight text-white text-shadow-soft">00:00:00</div>
+          <span id="timerSubLabel" class="text-[11px] text-zinc-300/80 mt-1">Solo Session</span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-2.5">
+        <button id="timerToggleBtn" class="btn-pop px-5 py-2 rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-[0_0_20px_rgba(34,211,238,0.4)]">
+          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+          <span id="timerToggleLabel">Start Focus</span>
+        </button>
+        <button id="timerResetBtn" class="btn-pop w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 flex items-center justify-center text-zinc-200" title="Reset & Log Session">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Compact Session Metadata (Feeds 13-Column Systematic Logs Table) -->
+      <div class="w-full grid grid-cols-3 gap-1.5 pt-2 border-t border-white/10">
+        <select id="metaFocusType" title="Focus Type" class="bg-black/25 border border-white/10 rounded-lg px-2 py-1 text-[10.5px] text-zinc-100 outline-none focus:border-cyan-400">
+          <option value="Work">Work</option>
+          <option value="Study">Study</option>
+          <option value="Deep Code">Deep Code</option>
+          <option value="Exam Prep">Exam Prep</option>
+        </select>
+        <select id="metaLabel" title="Session Label" class="bg-black/25 border border-white/10 rounded-lg px-2 py-1 text-[10.5px] text-zinc-100 outline-none focus:border-cyan-400">
+          <option value="Focused Work">Focused Work</option>
+          <option value="Revision">Revision</option>
+          <option value="Problem Solving">Problem Solving</option>
+          <option value="Reading">Reading</option>
+        </select>
+        <input id="metaTag" type="text" value="General" maxlength="24" placeholder="Tag (e.g. DSA)" class="bg-black/25 border border-white/10 rounded-lg px-2 py-1 text-[10.5px] text-zinc-100 placeholder-zinc-400 outline-none focus:border-cyan-400" />
+      </div>
+    </section>
         </div>
         <button type="button" class="sh-node p-tl" data-acc="shield" aria-expanded="false" aria-label="Shield"><span class="sh-circ">🛡️</span><span class="sh-nl">Shield</span><span class="sh-sum" id="shSumShields"></span></button>
         <button type="button" class="sh-node p-tr" data-acc="strict" aria-expanded="false" aria-label="Strict"><span class="sh-circ">🔒</span><span class="sh-nl">Strict</span><span class="sh-sum" id="shSumStrict"></span></button>
@@ -1074,8 +1142,8 @@
     </section>
 
     <section id="shPage3">
-      <div class="sticky top-0 z-40 glass-panel rounded-b-2xl flex flex-col gap-2 px-3 py-2 border-t-0" style="padding-top:max(.45rem,env(safe-area-inset-top))">
-        <!-- Row 1: Studio Brand, Timer & Nav -->
+      <div class="sticky top-0 z-40 rounded-b-2xl flex flex-col gap-2 px-3 py-2" style="background:rgba(6,10,18,.58);border-bottom:1px solid rgba(255,255,255,.12);padding-top:max(.45rem,env(safe-area-inset-top))">
+        <!-- Row 1: Clean Studio Brand, Timer & Nav -->
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-2 text-xs min-w-0">
             <span class="inline-flex items-center gap-1.5 font-extrabold text-white"><span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]"></span>YouTube Study Studio</span>
@@ -1086,57 +1154,36 @@
           <div class="flex items-center gap-1.5 flex-wrap">
             <button id="ytTimerToggle3" class="btn-pop sh-btn">▶ Focus</button>
             <button id="ytTheaterBtn" class="btn-pop sh-ghost" title="Toggle Theater Mode">Theater</button>
-            <button id="ytApiSetupBtn" class="btn-pop sh-ghost" title="Configure YouTube Data API v3 Key">API Key</button>
             <button id="shBack3" class="btn-pop sh-ghost">↑ Dashboard</button>
-            <button id="ytToTopBtn" class="btn-pop sh-ghost hidden sm:inline-block">⇈ Focus</button>
           </div>
         </div>
 
-        <!-- Row 2: Always-Visible Sticky Topic Search Bar Directly Above Video Player -->
-        <div class="flex gap-1.5 items-center w-full max-w-[1380px] mx-auto">
-          <div class="relative flex-1 flex items-center">
-            <span class="absolute left-3 text-zinc-400 text-xs pointer-events-none">🔍</span>
-            <input id="shYtUrl" class="sh-in w-full !pl-8 !pr-3 !py-1.5 !text-xs !bg-black/45" placeholder="Search any topic (e.g. Fluid Mechanics, DSA, Calculus, Physics) or paste a YouTube link..." autocomplete="off" />
-          </div>
-          <button id="shYtLoad" class="btn-pop sh-btn !px-4 !py-1.5">Search / Load</button>
-          <button id="shYtTrust" class="btn-pop sh-ghost hidden sm:inline-block">Trust channel</button>
+        <!-- Row 2: YouTube-Style Transparent Black-Shaded Search Bar Directly Above Video -->
+        <div class="yt-search-shell">
+          <input id="shYtUrl" class="yt-search-input" placeholder="Search YouTube or paste a video / playlist link..." autocomplete="off" />
+          <button type="button" id="ytSearchClearBtn" class="yt-search-clear hidden" aria-label="Clear search">✕</button>
+          <button type="button" id="shYtLoad" class="yt-search-btn" aria-label="Search YouTube">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </button>
         </div>
 
-        <!-- Row 3: Compact Distraction-Free Filters + API Drawer -->
+        <!-- Row 3: Compact Distraction-Free Filters -->
         <div class="flex items-center justify-between gap-2 flex-wrap w-full max-w-[1380px] mx-auto">
           <div class="flex items-center gap-1 flex-wrap" id="ytFilterBar">
             <button type="button" class="yt-chip active" data-yt-dur="any">All (&gt;1 min)</button>
             <button type="button" class="yt-chip" data-yt-dur="medium">Lectures (4–20m)</button>
             <button type="button" class="yt-chip" data-yt-dur="long">Deep Dive (20m+)</button>
-            <button type="button" id="shYtEdu" class="yt-chip active">Educational only: ON</button>
+            <button type="button" id="shYtEdu" class="yt-chip">Education Only: off</button>
           </div>
-          <div class="flex items-center gap-1.5 text-[10px] text-zinc-300">
-            <select id="ytSortSelect" class="sh-in !py-0.5 !px-2 !text-[10px]" aria-label="Sort results">
-              <option value="relevance">Sort: Relevance</option>
-              <option value="viewCount">Sort: Most Viewed</option>
-              <option value="date">Sort: Newest</option>
-            </select>
-            <span id="ytApiBadge" class="px-2 py-0.5 rounded-full text-[9.5px] font-mono bg-amber-500/20 text-amber-200 border border-amber-400/30">Curated Mode</span>
-          </div>
-        </div>
-
-        <!-- Inline API Key Drawer (Hidden by default) -->
-        <div id="ytApiDrawer" class="hidden pt-2 border-t border-white/10 flex flex-col gap-1.5 w-full max-w-[1380px] mx-auto">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="text-[11px] font-bold text-cyan-200">Connect Free YouTube Data API v3 Key (Search All of YouTube — 0 Shorts)</span>
-            <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener noreferrer" class="text-[10px] text-cyan-300 underline">Get free key in Google Cloud →</a>
-          </div>
-          <p class="text-[10px] text-zinc-400 leading-snug">Free tier includes 10,000 units/day (100 searches/day). Restrict your key to your domain in Google Cloud Console → Credentials → HTTP referrers. Stored locally in your browser.</p>
-          <div class="flex gap-1.5">
-            <input id="ytApiKeyInput" type="password" class="sh-in flex-1 font-mono" placeholder="Paste AIzaSy... YouTube Data API v3 key" autocomplete="off" />
-            <button id="ytApiKeySave" class="btn-pop sh-btn">Save Key</button>
-            <button id="ytApiKeyClear" class="btn-pop sh-ghost">Clear</button>
-          </div>
+          <select id="ytSortSelect" class="sh-in !py-0.5 !px-2 !text-[10px]" aria-label="Sort results">
+            <option value="relevance">Sort: Relevance</option>
+            <option value="viewCount">Sort: Most Viewed</option>
+            <option value="date">Sort: Newest</option>
+          </select>
         </div>
       </div>
 
       <div id="shYtMain">
-
         <!-- Main 2-Column Studio Grid -->
         <div id="shYtGrid">
           <!-- Left: Distraction-Free Video Player + Controls + Meta -->
@@ -1150,7 +1197,7 @@
             <div class="sh-card !p-2.5 flex flex-col gap-2">
               <div class="flex items-start justify-between gap-2 flex-wrap">
                 <div class="min-w-0 flex-1">
-                  <div id="ytNowTitle" class="text-xs sm:text-sm font-bold text-white truncate">Select a lecture or search any topic above</div>
+                  <div id="ytNowTitle" class="text-xs sm:text-sm font-bold text-white truncate">Select a video or search any topic above</div>
                   <div id="ytNowMeta" class="text-[10.5px] text-zinc-400 truncate">Distraction-free YouTube player • Shorts, comments &amp; autoplay rabbit holes removed</div>
                 </div>
                 <div class="flex items-center gap-1 flex-wrap">
@@ -1173,28 +1220,30 @@
               </div>
             </div>
 
-            <!-- Quick Study Channels Shelf & Trusted Chips -->
+            <!-- Personalized Topic Chips from User's Search & Watch History DB -->
             <div class="sh-card !p-2.5 flex flex-col gap-1.5">
-              <div class="flex items-center justify-between text-[10px] text-zinc-400">
-                <span class="font-bold uppercase tracking-wider text-zinc-300">Trusted Study Channels (Uploads Only — No Shorts)</span>
-                <span>Click any channel to watch</span>
+              <div class="flex items-center justify-between gap-2 flex-wrap text-[10px] text-zinc-400">
+                <span class="font-bold uppercase tracking-wider text-cyan-200">Your Personal Interests &amp; Recent Searches</span>
+                <span id="ytProfileSyncLabel" class="font-mono text-[9.5px] text-zinc-400">Local Profile DB</span>
               </div>
-              <div id="shYtShelf" class="flex flex-wrap gap-1.5 w-full"></div>
-              <div id="shYtTrusted" class="flex flex-wrap gap-1 w-full"></div>
+              <div id="ytPersonalTopics" class="flex flex-wrap gap-1.5 w-full"></div>
             </div>
           </div>
 
-          <!-- Right: Search Results / Study Queue / Timestamp Notes Drawer -->
-          <div id="ytSideCol" class="sh-card !p-2.5 flex flex-col gap-2 max-h-[calc(100dvh-11.5rem)]">
+          <!-- Right: Personalized Suggestions / Study Queue / Timestamp Notes Drawer -->
+          <div id="ytSideCol" class="sh-card !p-2.5 flex flex-col gap-2 max-h-[calc(100dvh-13rem)]">
             <div class="flex items-center gap-1 bg-black/25 p-1 rounded-xl border border-white/10">
-              <button type="button" class="yt-tab active" data-yt-tab="results">Search &amp; Lectures</button>
+              <button type="button" class="yt-tab active" data-yt-tab="results">Personalize suggestion</button>
               <button type="button" class="yt-tab" data-yt-tab="queue">Queue (<span id="ytQueueCount">0</span>)</button>
               <button type="button" class="yt-tab" data-yt-tab="notes">Notes (<span id="ytNotesCount">0</span>)</button>
             </div>
 
-            <!-- Tab 1: Search Results -->
+            <!-- Tab 1: Personalized Suggestions & Search Results -->
             <div id="ytTabResults" class="flex-1 min-h-0 overflow-y-auto flex flex-col gap-1.5 pr-0.5">
-              <div id="ytResultsStatus" class="text-[10.5px] text-zinc-400 px-1">Showing curated study lectures. Search above or add your free API key to search all of YouTube.</div>
+              <div class="flex items-center justify-between gap-2 px-1">
+                <div id="ytResultsStatus" class="text-[10.5px] text-zinc-300 flex-1">Personalized feed based on your search &amp; watch history.</div>
+                <button id="ytRefreshForYouBtn" class="btn-pop sh-ghost !py-0.5 !px-2 !text-[9.5px] shrink-0">↻ Refresh</button>
+              </div>
               <div id="ytResultsList" class="flex flex-col gap-1.5"></div>
               <button id="ytLoadMoreBtn" class="hidden btn-pop sh-ghost w-full mt-1">Load More Results</button>
             </div>
@@ -1270,43 +1319,10 @@
         }
       };
 
-      // Web Crypto AES-256-GCM Local Vault (encrypts sensitive user profile & logs at rest in localStorage)
-      const localVault = (() => {
-        let cachedKey = null;
-        async function getKey() {
-          if (cachedKey) return cachedKey;
-          if (!window.crypto || !window.crypto.subtle) return null;
-          try {
-            let rawB64 = localStorage.getItem('cy4k_vk_v1');
-            if (!rawB64) {
-              const rand = crypto.getRandomValues(new Uint8Array(32));
-              rawB64 = btoa(String.fromCharCode(...rand));
-              localStorage.setItem('cy4k_vk_v1', rawB64);
-            }
-            const raw = Uint8Array.from(atob(rawB64), c => c.charCodeAt(0));
-            cachedKey = await crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
-            return cachedKey;
-          } catch (_) {
-            return null;
-          }
-        }
-        return {
-          async saveEncrypted(key, obj) {
-            try {
-              const k = await getKey();
-              if (!k) return;
-              const iv = crypto.getRandomValues(new Uint8Array(12));
-              const pt = new TextEncoder().encode(JSON.stringify(obj));
-              const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, pt);
-              const payload = {
-                iv: btoa(String.fromCharCode(...iv)),
-                ct: btoa(String.fromCharCode(...new Uint8Array(ct)))
-              };
-              localStorage.setItem(key + '_enc', JSON.stringify(payload));
-            } catch (_) {}
-          }
-        };
-      })();
+      // Clean up legacy/obsolete cache keys once on startup to keep storage lean
+      ['cy4k_wallpaper', 'cy4k_wallpapers_v2', 'cy4k_video_memory_v1', 'cy4k_vk_v1', 'cy4k_user_enc', 'cy4k_dataset_v1_enc'].forEach((k) => {
+        try { localStorage.removeItem(k); } catch (_) {}
+      });
 
       let broadcast = null;
       try {
@@ -1397,25 +1413,33 @@
           goalMinutes: 120,
           todaySeconds: 0
         }),
-        settings: safeStore.get('cy4k_settings', {
+        settings: Object.assign({
           uiSounds: true,
           bgMuted: false,
           bgVideoAudio: true,
           bgVideoVolume: 0.7,
           alarmTone: 'kalimba',
-          syncEndpoint: ''
-        }),
-        wallpapers: (() => {
-          const savedDual = safeStore.get('cy4k_wallpapers_v2', null);
-          if (savedDual && savedDual.timerOff && savedDual.timerOn) return savedDual;
-          const legacy = safeStore.get('cy4k_wallpaper', { type: 'canvas', preset: 'aurora', url: '' });
-          return {
-            timerOff: legacy,
-            timerOn: { type: 'canvas', preset: 'cosmos', url: '' }
-          };
+          syncEndpoint: '',
+          themeMode: 'night',
+          layoutTransparency: 48
+        }, safeStore.get('cy4k_settings', {})),
+        screens: (() => {
+          const def = (p) => ({ type: 'canvas', preset: p, url: '', videoName: '', photos: [], musicTracks: [] });
+          const saved = safeStore.get('cy4k_screens_v3', null);
+          if (saved && saved.screen1 && saved.screen2 && saved.screen3) {
+            ['screen1', 'screen2', 'screen3'].forEach((k, i) => {
+              const fb = ['aurora', 'cosmos', 'ocean'][i];
+              saved[k] = Object.assign(def(fb), saved[k]);
+              if (!Array.isArray(saved[k].photos)) saved[k].photos = [];
+              if (!Array.isArray(saved[k].musicTracks)) saved[k].musicTracks = [];
+            });
+            return saved;
+          }
+          return { screen1: def('aurora'), screen2: def('cosmos'), screen3: def('ocean') };
         })(),
         wallpaper: { type: 'canvas', preset: 'aurora', url: '' },
-        devActiveSlot: 'timerOff', // 'timerOff' | 'timerOn'
+        activeScreenKey: 'screen1',
+        devActiveSlot: 'screen1',
         devUnlocked: false,
         timer: {
           mode: 'stopwatch', // 'stopwatch' | 'pomo25' | 'deep50' | 'alarm'
@@ -1703,147 +1727,152 @@
         });
       }
 
-      // Dedicated pre-warmed video decks: timerOff -> #bgVideo, timerOn -> #bgVideoB (eliminates 0.2s re-buffer lag!)
-      let activeSlotKey = 'timerOff';
-      const slotFrameCache = { timerOff: null, timerOn: null };
-      const videoMemoryDb = safeStore.get('cy4k_video_memory_v1', {});
+      function getActiveBgVideo() { return document.getElementById('bgVideo'); }
+      const audioDecks = () => [document.getElementById('devScreenAudio'), document.getElementById('devScreenAudioB')];
+      let activeDeckIdx = 0;
+      let audioXfadeRaf = null;
+      let screenMusicIdx = { screen1: 0, screen2: 0, screen3: 0 };
+      let screenAudioKey = '';
+      let isCrossfadingTrack = false;
+      let photoSlideTimers = [];
+      let photoSlideIdx = { screen1: 0, screen2: 0, screen3: 0 };
+      let photoSlideGen = 0;
+      let bgVideoLoopTimer = null;
 
-      function getDeckForSlot(slotKey) {
-        return document.getElementById(slotKey === 'timerOn' ? 'bgVideoB' : 'bgVideo');
+      function clearPhotoSlideshow() {
+        photoSlideGen++;
+        photoSlideTimers.forEach((t) => clearTimeout(t));
+        photoSlideTimers = [];
       }
-      function getActiveBgVideo() {
-        return getDeckForSlot(activeSlotKey);
-      }
-      function getInactiveBgVideo() {
-        return getDeckForSlot(activeSlotKey === 'timerOn' ? 'timerOff' : 'timerOn');
-      }
-      function saveVideoTimestamp(slotKey, videoEl) {
-        if (!videoEl || !videoEl.src) return;
-        const t = Number(videoEl.currentTime);
-        if (!Number.isFinite(t) || t <= 0) return;
-        videoMemoryDb[slotKey] = { src: videoEl.src, time: t, savedAt: Date.now() };
-        safeStore.set('cy4k_video_memory_v1', videoMemoryDb);
-      }
-      function restoreVideoTimestamp(slotKey, videoEl) {
-        if (!videoEl || !videoEl.src) return;
-        const rec = videoMemoryDb[slotKey];
-        if (rec && rec.src === videoEl.src && Number.isFinite(rec.time) && rec.time > 0) {
-          const applySeek = () => {
-            try {
-              if (videoEl.duration && rec.time < videoEl.duration - 0.3) {
-                videoEl.currentTime = rec.time;
-              }
-            } catch (_) {}
-          };
-          if (videoEl.readyState >= 1) applySeek();
-          else videoEl.addEventListener('loadedmetadata', applySeek, { once: true });
+
+      function crossfadeDecks(outDeck, inDeck, targetVol, durationMs = 2400) {
+        if (audioXfadeRaf) { cancelAnimationFrame(audioXfadeRaf); audioXfadeRaf = null; }
+        const startOut = outDeck && !outDeck.paused ? outDeck.volume : 0;
+        const t0 = performance.now();
+        if (inDeck) {
+          inDeck.muted = false;
+          inDeck.volume = 0;
         }
-      }
-
-      // Cinematic "Slow-to-BOOM" Bass Swell & Sub Drop synchronized to the 26x zoom -> circular portal burst
-      function playTransitionBridgeChime(toTimerOn) {
-        if (state.settings.bgMuted) return;
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-
-        // 1. Slow rising tension swell (0.00s -> 0.34s)
-        const swellOsc = ctx.createOscillator();
-        const swellGain = ctx.createGain();
-        swellOsc.type = 'triangle';
-        swellOsc.frequency.setValueAtTime(52, now);
-        swellOsc.frequency.exponentialRampToValueAtTime(108, now + 0.34);
-        swellGain.gain.setValueAtTime(0.001, now);
-        swellGain.gain.exponentialRampToValueAtTime(0.16, now + 0.33);
-        swellGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-        swellOsc.connect(swellGain);
-        swellGain.connect(ctx.destination);
-        swellOsc.start(now);
-        swellOsc.stop(now + 0.40);
-
-        // 2. Deep punchy BOOM bass drop right at portal burst (0.34s -> 0.88s)
-        const boomOsc = ctx.createOscillator();
-        const boomGain = ctx.createGain();
-        boomOsc.type = 'sine';
-        boomOsc.frequency.setValueAtTime(toTimerOn ? 125 : 105, now + 0.34);
-        boomOsc.frequency.exponentialRampToValueAtTime(36, now + 0.85);
-        boomGain.gain.setValueAtTime(0.001, now + 0.33);
-        boomGain.gain.linearRampToValueAtTime(0.32, now + 0.36);
-        boomGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.88);
-        boomOsc.connect(boomGain);
-        boomGain.connect(ctx.destination);
-        boomOsc.start(now + 0.33);
-        boomOsc.stop(now + 0.90);
-      }
-
-      // Fast, uneven "slow-to-BOOM" surge curve for Screen 2's instant audio (starts next microsecond, hits full boom fast!)
-      function boomFadeInVideo(videoEl, targetVol, durationMs = 720) {
-        if (!videoEl) return;
-        const prevRaf = videoFadeTimers.get(videoEl);
-        if (prevRaf) cancelAnimationFrame(prevRaf);
-
-        const startTime = performance.now();
-        videoEl.muted = false;
-        // Start immediately audible on the very first microsecond (16% of target)
-        const baseFloor = Math.min(targetVol, targetVol * 0.16);
-        videoEl.volume = baseFloor;
-
         const step = (now) => {
-          const t = Math.min(1, (now - startTime) / durationMs);
-          // Uneven slow-to-BOOM exponential curve: gentle glide for first 40%, then explosive surge to 100%!
-          const surge = t < 0.42
-            ? (t / 0.42) * 0.22
-            : 0.22 + Math.pow((t - 0.42) / 0.58, 2.6) * 0.78;
-          videoEl.volume = Math.max(0, Math.min(1, baseFloor + (targetVol - baseFloor) * surge));
-          if (t < 1) {
-            videoFadeTimers.set(videoEl, requestAnimationFrame(step));
+          const k = Math.min(1, (now - t0) / durationMs);
+          // Equal-power sin/cos crossfade so perceived loudness stays silky-constant
+          const inVol = Math.sin(k * Math.PI * 0.5) * targetVol;
+          const outVol = Math.cos(k * Math.PI * 0.5) * startOut;
+          if (inDeck) inDeck.volume = Math.max(0, Math.min(1, inVol));
+          if (outDeck && !outDeck.paused) outDeck.volume = Math.max(0, Math.min(1, outVol));
+          if (k < 1) {
+            audioXfadeRaf = requestAnimationFrame(step);
           } else {
-            videoEl.volume = targetVol;
-            videoFadeTimers.delete(videoEl);
+            audioXfadeRaf = null;
+            if (outDeck) { outDeck.pause(); outDeck.volume = 0; outDeck.dataset.assignedUrl = ''; }
+            if (inDeck) inDeck.volume = Math.max(0, Math.min(1, targetVol));
+            isCrossfadingTrack = false;
           }
         };
-        videoFadeTimers.set(videoEl, requestAnimationFrame(step));
+        audioXfadeRaf = requestAnimationFrame(step);
       }
 
-      // Smooth equal-power fade on any specific video element
-      const videoFadeTimers = new WeakMap();
-      function fadeVideoElement(videoEl, targetVol, durationMs = 1800, pauseAtZero = false) {
-        if (!videoEl) return;
-        const prevRaf = videoFadeTimers.get(videoEl);
-        if (prevRaf) cancelAnimationFrame(prevRaf);
-
-        const startVol = videoEl.muted ? 0 : videoEl.volume;
-        const startTime = performance.now();
-        if (targetVol > 0 && state.settings.bgVideoAudio && !state.settings.bgMuted && !state.music.playing) {
-          videoEl.muted = false;
+      function fadeOutAllDevAudio(durationMs = 550) {
+        const [d0, d1] = audioDecks();
+        const cur = activeDeckIdx === 0 ? d0 : d1;
+        const other = activeDeckIdx === 0 ? d1 : d0;
+        if (other) { other.pause(); other.volume = 0; other.dataset.assignedUrl = ''; }
+        if (cur && !cur.paused) {
+          crossfadeDecks(cur, null, 0, durationMs);
+        } else if (cur) {
+          cur.pause(); cur.volume = 0; cur.dataset.assignedUrl = '';
         }
-
-        const step = (now) => {
-          const t = Math.min(1, (now - startTime) / durationMs);
-          // Equal-power rhythmic cosine/sine curve
-          const curve = targetVol > startVol
-            ? Math.sin(t * Math.PI * 0.5)
-            : 1 - Math.cos(t * Math.PI * 0.5);
-          const nextVol = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * curve));
-          videoEl.volume = nextVol;
-          if (t < 1) {
-            videoFadeTimers.set(videoEl, requestAnimationFrame(step));
-          } else {
-            if (targetVol <= 0.001) {
-              videoEl.muted = true;
-              if (pauseAtZero) videoEl.pause();
-            }
-            videoFadeTimers.delete(videoEl);
-          }
-        };
-        videoFadeTimers.set(videoEl, requestAnimationFrame(step));
+        screenAudioKey = '';
       }
 
-      // Smoothly fade active background video audio toward target
-      function fadeBgVideoAudio(targetVol, durationMs = 1800) {
+      // Priority Rule: If custom music tracks exist on active screen, crossfade them seamlessly & keep MP4 video audio SHUT
+      function syncActiveScreenAudio(withCrossfade = false) {
+        const key = state.activeScreenKey || 'screen1';
+        const cfg = state.screens[key];
         const bgVideo = getActiveBgVideo();
-        if (!bgVideo || state.wallpaper.type !== 'video') return;
-        fadeVideoElement(bgVideo, targetVol, durationMs, false);
+        const [d0, d1] = audioDecks();
+        const unlockBtn = document.getElementById('bgAudioUnlockBtn');
+        if (unlockBtn) unlockBtn.classList.add('hidden');
+        if (!cfg) return;
+
+        const tracks = Array.isArray(cfg.musicTracks) ? cfg.musicTracks : [];
+        const hasCustomMusic = tracks.length > 0;
+        const mutedAll = !!state.settings.bgMuted || !!state.music.playing;
+        const targetVol = Math.max(0, Math.min(1, state.settings.bgVideoVolume));
+
+        if (mutedAll) {
+          if (bgVideo) { bgVideo.muted = true; bgVideo.volume = 0; }
+          if (d0) d0.pause();
+          if (d1) d1.pause();
+          return;
+        }
+
+        if (hasCustomMusic) {
+          // Strict priority: shut MP4 video audio completely and play custom MP3 playlist with smooth crossfade
+          if (bgVideo) { bgVideo.muted = true; bgVideo.volume = 0; }
+          const idx = (screenMusicIdx[key] || 0) % tracks.length;
+          screenMusicIdx[key] = idx;
+          const tr = tracks[idx];
+          if (!tr || !tr.url) return;
+
+          const curDeck = activeDeckIdx === 0 ? d0 : d1;
+          const nextDeck = activeDeckIdx === 0 ? d1 : d0;
+
+          // Already playing this exact track on this screen -> just update volume cleanly
+          if (curDeck && curDeck.dataset.assignedUrl === tr.url && !curDeck.paused && screenAudioKey === key) {
+            if (!audioXfadeRaf) curDeck.volume = targetVol;
+            return;
+          }
+
+          screenAudioKey = key;
+          const useDeck = (withCrossfade && curDeck && !curDeck.paused) ? nextDeck : curDeck;
+          const fadeOutDeck = (useDeck === nextDeck) ? curDeck : null;
+          if (useDeck === nextDeck) activeDeckIdx = activeDeckIdx === 0 ? 1 : 0;
+
+          useDeck.src = tr.url;
+          useDeck.dataset.assignedUrl = tr.url;
+          useDeck.muted = false;
+          useDeck.volume = fadeOutDeck ? 0 : targetVol;
+          const p = useDeck.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => { if (unlockBtn) unlockBtn.classList.remove('hidden'); });
+          }
+          if (fadeOutDeck) {
+            crossfadeDecks(fadeOutDeck, useDeck, targetVol, withCrossfade === 'screen' ? 750 : 2400);
+          } else {
+            const idleDeck = activeDeckIdx === 0 ? d1 : d0;
+            if (idleDeck) { idleDeck.pause(); idleDeck.volume = 0; idleDeck.dataset.assignedUrl = ''; }
+          }
+          return;
+        }
+
+        // No custom music on this screen -> smoothly fade out any previous screen's custom music
+        fadeOutAllDevAudio(withCrossfade ? 650 : 120);
+        if (bgVideo && cfg.type === 'video' && state.settings.bgVideoAudio) {
+          bgVideo.muted = false;
+          bgVideo.volume = targetVol;
+        } else if (bgVideo) {
+          bgVideo.muted = true;
+          bgVideo.volume = 0;
+        }
+      }
+
+      function triggerNextScreenTrack() {
+        const key = state.activeScreenKey || 'screen1';
+        const cfg = state.screens[key];
+        if (!cfg || !cfg.musicTracks || cfg.musicTracks.length === 0) return;
+        if (cfg.musicTracks.length === 1) {
+          const cur = audioDecks()[activeDeckIdx];
+          if (cur) { cur.currentTime = 0; cur.play().catch(() => {}); }
+          return;
+        }
+        isCrossfadingTrack = true;
+        screenMusicIdx[key] = ((screenMusicIdx[key] || 0) + 1) % cfg.musicTracks.length;
+        syncActiveScreenAudio(true);
+      }
+
+      function fadeBgVideoAudio(targetVol, durationMs = 600) {
+        syncActiveScreenAudio(false);
       }
 
       function getAllTracks() {
@@ -1907,6 +1936,8 @@
       let wpParticles = [];
       let wpTime = 0;
       let wpRafId = null;
+      let wpLastFrameAt = 0;
+      let scIsScrolling = false;
 
       function stopWallpaperCanvasLoop() {
         if (wpRafId) {
@@ -1917,13 +1948,15 @@
 
       function startWallpaperCanvasLoop() {
         if (!wpRafId && state.wallpaper.type === 'canvas') {
+          wpLastFrameAt = 0;
           wpRafId = requestAnimationFrame(animateWallpaper);
         }
       }
 
       function resizeWallpaper() {
-        const w = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 0);
-        const h = Math.max(320, window.innerHeight || document.documentElement.clientHeight || 0);
+        // Cap internal canvas resolution for smooth 60 FPS UI & low GPU load
+        const w = Math.min(1280, Math.max(320, Math.round((window.innerWidth || 960) * 0.75)));
+        const h = Math.min(720, Math.max(240, Math.round((window.innerHeight || 540) * 0.75)));
         if (wpCanvas.width !== w || wpCanvas.height !== h) {
           wpCanvas.width = w;
           wpCanvas.height = h;
@@ -1932,106 +1965,97 @@
       }
 
       function initWallpaperParticles() {
-        const count = state.wallpaper.preset === 'rain' ? 140 : 90;
+        const count = state.wallpaper.preset === 'rain' ? 68 : 44;
         wpParticles = Array.from({ length: count }, () => ({
           x: Math.random() * wpCanvas.width,
           y: Math.random() * wpCanvas.height,
-          vx: (Math.random() - 0.5) * 0.6,
-          vy: 0.4 + Math.random() * 1.6,
-          r: 1 + Math.random() * 2.4,
-          a: 0.25 + Math.random() * 0.75,
+          vx: (Math.random() - 0.5) * 0.5,
+          vy: 0.45 + Math.random() * 1.4,
+          r: 1 + Math.random() * 2.1,
+          a: 0.25 + Math.random() * 0.7,
           phase: Math.random() * Math.PI * 2
         }));
       }
 
-      function animateWallpaper() {
+      function animateWallpaper(ts) {
         if (state.wallpaper.type !== 'canvas') {
           wpRafId = null;
           return;
         }
         wpRafId = requestAnimationFrame(animateWallpaper);
+        // Pause rendering when tab is hidden or actively gliding between pages, and cap to ~30 FPS
+        if (document.hidden || scIsScrolling) return;
+        if (ts - wpLastFrameAt < 33) return;
+        wpLastFrameAt = ts;
 
-        wpTime += 0.008;
+        wpTime += 0.015;
         if (wpCanvas.width < 10 || wpCanvas.height < 10) resizeWallpaper();
         const w = wpCanvas.width;
         const h = wpCanvas.height;
         const p = state.wallpaper.preset;
 
-        // Sky gradient per preset
         const grad = wpCtx.createLinearGradient(0, 0, 0, h);
         if (p === 'aurora') {
-          grad.addColorStop(0, '#040915');
-          grad.addColorStop(0.55, '#081b2e');
-          grad.addColorStop(1, '#09111f');
+          grad.addColorStop(0, '#040915'); grad.addColorStop(0.55, '#081b2e'); grad.addColorStop(1, '#09111f');
         } else if (p === 'rain') {
-          grad.addColorStop(0, '#070b14');
-          grad.addColorStop(1, '#111a2c');
+          grad.addColorStop(0, '#070b14'); grad.addColorStop(1, '#111a2c');
         } else if (p === 'cosmos') {
-          grad.addColorStop(0, '#03040a');
-          grad.addColorStop(1, '#0d0b22');
+          grad.addColorStop(0, '#03040a'); grad.addColorStop(1, '#0d0b22');
         } else if (p === 'cyber') {
-          grad.addColorStop(0, '#0a0518');
-          grad.addColorStop(0.6, '#1a0b2e');
-          grad.addColorStop(1, '#081726');
+          grad.addColorStop(0, '#0a0518'); grad.addColorStop(0.6, '#1a0b2e'); grad.addColorStop(1, '#081726');
         } else if (p === 'sakura') {
-          grad.addColorStop(0, '#130b1c');
-          grad.addColorStop(0.6, '#23132b');
-          grad.addColorStop(1, '#120d1d');
+          grad.addColorStop(0, '#130b1c'); grad.addColorStop(0.6, '#23132b'); grad.addColorStop(1, '#120d1d');
         } else {
-          grad.addColorStop(0, '#031324');
-          grad.addColorStop(1, '#020812');
+          grad.addColorStop(0, '#031324'); grad.addColorStop(1, '#020812');
         }
         wpCtx.fillStyle = grad;
         wpCtx.fillRect(0, 0, w, h);
 
-        // Aurora ribbons or waves
         if (p === 'aurora' || p === 'ocean' || p === 'cyber') {
-          for (let band = 0; band < 3; band++) {
+          for (let band = 0; band < 2; band++) {
             wpCtx.beginPath();
-            const baseY = h * (0.28 + band * 0.16);
+            const baseY = h * (0.34 + band * 0.22);
             wpCtx.moveTo(0, h);
-            for (let x = 0; x <= w; x += 24) {
-              const y = baseY + Math.sin(x * 0.0035 + wpTime * (1.2 + band * 0.35) + band) * (42 + band * 14);
+            for (let x = 0; x <= w; x += 48) {
+              const y = baseY + Math.sin(x * 0.004 + wpTime * (1.1 + band * 0.3) + band) * (34 + band * 12);
               wpCtx.lineTo(x, y);
             }
             wpCtx.lineTo(w, h);
             wpCtx.closePath();
-            const c = p === 'aurora'
-              ? ['rgba(16,185,129,0.12)', 'rgba(34,211,238,0.10)', 'rgba(99,102,241,0.09)'][band]
+            wpCtx.fillStyle = p === 'aurora'
+              ? ['rgba(16,185,129,0.12)', 'rgba(34,211,238,0.10)'][band]
               : p === 'cyber'
-              ? ['rgba(236,72,153,0.11)', 'rgba(34,211,238,0.10)', 'rgba(139,92,246,0.09)'][band]
-              : ['rgba(14,165,233,0.12)', 'rgba(6,182,212,0.09)', 'rgba(59,130,246,0.08)'][band];
-            wpCtx.fillStyle = c;
+              ? ['rgba(236,72,153,0.11)', 'rgba(34,211,238,0.10)'][band]
+              : ['rgba(14,165,233,0.12)', 'rgba(6,182,212,0.09)'][band];
             wpCtx.fill();
           }
         }
 
-        // Particles
         for (const pt of wpParticles) {
           if (p === 'rain') {
-            pt.y += pt.vy * 4.5;
-            pt.x -= 0.7;
+            pt.y += pt.vy * 6.5;
+            pt.x -= 1.0;
             if (pt.y > h) { pt.y = -12; pt.x = Math.random() * w; }
             wpCtx.strokeStyle = `rgba(148, 210, 255, ${pt.a * 0.45})`;
             wpCtx.lineWidth = 1.1;
             wpCtx.beginPath();
             wpCtx.moveTo(pt.x, pt.y);
-            wpCtx.lineTo(pt.x - 2, pt.y + 13);
+            wpCtx.lineTo(pt.x - 2, pt.y + 12);
             wpCtx.stroke();
           } else if (p === 'sakura') {
-            pt.y += pt.vy * 0.75;
-            pt.x += Math.sin(wpTime + pt.phase) * 0.8 + 0.35;
+            pt.y += pt.vy * 1.0;
+            pt.x += Math.sin(wpTime + pt.phase) * 0.9 + 0.4;
             if (pt.y > h + 10) { pt.y = -10; pt.x = Math.random() * w; }
             if (pt.x > w + 10) pt.x = -10;
             wpCtx.fillStyle = `rgba(249, 168, 212, ${pt.a * 0.7})`;
             wpCtx.beginPath();
-            wpCtx.ellipse(pt.x, pt.y, pt.r * 2.1, pt.r, wpTime + pt.phase, 0, Math.PI * 2);
+            wpCtx.ellipse(pt.x, pt.y, pt.r * 2.0, pt.r, wpTime + pt.phase, 0, Math.PI * 2);
             wpCtx.fill();
           } else {
-            pt.y -= pt.vy * 0.18;
-            pt.x += pt.vx * 0.3;
+            pt.y -= pt.vy * 0.26;
+            pt.x += pt.vx * 0.35;
             if (pt.y < -5) { pt.y = h + 5; pt.x = Math.random() * w; }
-            const twinkle = 0.45 + 0.55 * Math.sin(wpTime * 3 + pt.phase);
+            const twinkle = 0.5 + 0.5 * Math.sin(wpTime * 2.5 + pt.phase);
             wpCtx.fillStyle = `rgba(224, 242, 254, ${pt.a * twinkle * 0.75})`;
             wpCtx.beginPath();
             wpCtx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
@@ -2040,412 +2064,276 @@
         }
       }
 
-      function describeWpSlot(wp) {
-        if (!wp) return 'Aurora Sky';
-        if (wp.type === 'video') return 'Custom Video';
-        if (wp.type === 'image') return 'Custom Photo';
-        const found = WP_PRESETS.find(p => p.id === wp.preset);
-        return found ? found.name : 'Live Visual';
+      function describeScreenCfg(cfg) {
+        if (!cfg) return 'Aurora Sky';
+        const mCnt = Array.isArray(cfg.musicTracks) ? cfg.musicTracks.length : 0;
+        const mTag = mCnt ? ` · 🎵${mCnt}` : '';
+        if (cfg.type === 'video') return 'MP4 Video' + mTag;
+        if (cfg.type === 'photos') return `${(cfg.photos || []).length} Photo(s)` + mTag;
+        const found = WP_PRESETS.find((p) => p.id === cfg.preset);
+        return (found ? found.name : 'Live Visual') + mTag;
       }
 
-      function persistWallpapers() {
-        const cleanSlot = (slot) => (slot && slot.url && slot.url.startsWith('blob:'))
-          ? { type: 'canvas', preset: 'aurora', url: '' }
-          : slot;
-        safeStore.set('cy4k_wallpapers_v2', {
-          timerOff: cleanSlot(state.wallpapers.timerOff),
-          timerOn: cleanSlot(state.wallpapers.timerOn)
+      function persistScreens() {
+        const clean = {};
+        ['screen1', 'screen2', 'screen3'].forEach((k, i) => {
+          const c = state.screens[k];
+          const fb = ['aurora', 'cosmos', 'ocean'][i];
+          const safePhotos = (c.photos || []).filter((p) => p && p.url && !p.url.startsWith('blob:'));
+          const safeMusic = (c.musicTracks || []).filter((m) => m && m.url && !m.url.startsWith('blob:'));
+          let safeType = c.type;
+          let safeUrl = c.url || '';
+          if (safeType === 'video' && (!safeUrl || safeUrl.startsWith('blob:'))) { safeType = 'canvas'; safeUrl = ''; }
+          if (safeType === 'photos' && !safePhotos.length) { safeType = 'canvas'; }
+          clean[k] = { type: safeType, preset: c.preset || fb, url: safeUrl, videoName: c.videoName || '', photos: safePhotos, musicTracks: safeMusic };
         });
+        safeStore.set('cy4k_screens_v3', clean);
       }
 
       function renderDevSlotUI() {
-        const offBtn = document.getElementById('devSlotOffBtn');
-        const onBtn = document.getElementById('devSlotOnBtn');
-        const offSum = document.getElementById('devSlotOffSummary');
-        const onSum = document.getElementById('devSlotOnSummary');
-        if (offSum) offSum.textContent = describeWpSlot(state.wallpapers.timerOff);
-        if (onSum) onSum.textContent = describeWpSlot(state.wallpapers.timerOn);
-        if (offBtn && onBtn) {
-          const isOff = state.devActiveSlot === 'timerOff';
-          offBtn.className = `dev-slot-btn btn-pop px-2.5 py-2 rounded-xl border text-left ${isOff ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-100' : 'bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10'}`;
-          onBtn.className = `dev-slot-btn btn-pop px-2.5 py-2 rounded-xl border text-left ${!isOff ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-100' : 'bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10'}`;
+        const keys = ['screen1', 'screen2', 'screen3'];
+        const btnIds = ['devScreen1Btn', 'devScreen2Btn', 'devScreen3Btn'];
+        const sumIds = ['devScreen1Summary', 'devScreen2Summary', 'devScreen3Summary'];
+        keys.forEach((k, idx) => {
+          const sum = document.getElementById(sumIds[idx]);
+          if (sum) sum.textContent = describeScreenCfg(state.screens[k]);
+          const btn = document.getElementById(btnIds[idx]);
+          if (btn) {
+            const active = state.devActiveSlot === k;
+            btn.className = `dev-slot-btn btn-pop px-2 py-2 rounded-xl border text-left ${active ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-100' : 'bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10'}`;
+          }
+        });
+        // Render active screen's photo chips & music list in Developer Option
+        const cfg = state.screens[state.devActiveSlot];
+        const pList = document.getElementById('devPhotoList');
+        if (pList && cfg) {
+          pList.replaceChildren();
+          (cfg.photos || []).forEach((ph, idx) => {
+            const chip = document.createElement('span');
+            chip.className = 'inline-flex items-center gap-1.5 glass-pill rounded-full pl-2 pr-1 py-0.5 text-[10px] text-indigo-200';
+            const lbl = document.createElement('span');
+            lbl.textContent = `Photo ${idx + 1}: ${(ph.name || 'Image').slice(0, 14)}`;
+            const rm = document.createElement('button');
+            rm.className = 'w-4 h-4 rounded-full bg-white/10 text-zinc-300 text-[10px] leading-none';
+            rm.textContent = '×';
+            rm.onclick = () => {
+              cfg.photos.splice(idx, 1);
+              if (!cfg.photos.length && cfg.type === 'photos') cfg.type = 'canvas';
+              persistScreens();
+              renderDevSlotUI();
+              if (state.activeScreenKey === state.devActiveSlot) applyScreenVisual(state.activeScreenKey);
+            };
+            chip.append(lbl, rm);
+            pList.appendChild(chip);
+          });
+        }
+        const mList = document.getElementById('devMusicList');
+        if (mList && cfg) {
+          mList.replaceChildren();
+          (cfg.musicTracks || []).forEach((tr, idx) => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-2 glass-pill rounded-xl px-2.5 py-1 text-[10.5px] text-emerald-200';
+            const lbl = document.createElement('span');
+            lbl.className = 'truncate';
+            lbl.textContent = `🎵 ${idx + 1}. ${tr.name || 'Audio Track'}`;
+            const rm = document.createElement('button');
+            rm.className = 'text-zinc-400 hover:text-rose-300 text-xs shrink-0';
+            rm.textContent = '✕';
+            rm.onclick = () => {
+              cfg.musicTracks.splice(idx, 1);
+              persistScreens();
+              renderDevSlotUI();
+              if (state.activeScreenKey === state.devActiveSlot) syncActiveScreenAudio();
+            };
+            row.append(lbl, rm);
+            mList.appendChild(row);
+          });
         }
       }
 
-      function setSlotWallpaper(slotKey, wp, shouldBroadcast = false) {
-        state.wallpapers[slotKey] = { ...wp };
-        persistWallpapers();
-        renderDevSlotUI();
-        // Pre-warm the dedicated video deck for this slot so switching Timer ON/OFF has 0ms lag!
-        if (wp.type === 'video' && wp.url) {
-          const deck = getDeckForSlot(slotKey);
-          if (deck && deck.dataset.assignedUrl !== wp.url) {
-            deck.src = wp.url;
-            deck.dataset.assignedUrl = wp.url;
-            deck.load();
-          }
-        }
-        applyWallpaper(state.wallpapers[slotKey], false, false, slotKey);
-        if (shouldBroadcast && broadcast && !(wp.url && wp.url.startsWith('blob:'))) {
-          broadcast.postMessage({ type: 'WALLPAPERS_DUAL_UPDATE', wallpapers: state.wallpapers });
-        }
-        renderWpPresets();
-      }
+      // Cinematic Multi-Photo Slideshow: brief black screen -> photo 1 -> brief black -> photo 2 -> ... (zero duplicate frames!)
+      function startPhotoSlideshow(screenKey, photos) {
+        clearPhotoSlideshow();
+        const myGen = photoSlideGen;
+        const wrap = document.getElementById('bgSlideshowWrap');
+        const img = document.getElementById('bgImage');
+        const curtain = document.getElementById('bgBlackCurtain');
+        if (!wrap || !img || !curtain || !photos.length) return;
+        wrap.classList.remove('hidden');
 
-      // Capture exact frame of any slot (live video, cached last-frame, photo, or canvas) with ZERO lag
-      function captureSlotFrame(slotKey, wp, w, h) {
-        const snap = document.createElement('canvas');
-        snap.width = w;
-        snap.height = h;
-        const sctx = snap.getContext('2d');
-        const grad = sctx.createLinearGradient(0, 0, w, h);
-        grad.addColorStop(0, '#0a1428');
-        grad.addColorStop(0.5, '#112945');
-        grad.addColorStop(1, '#0c1324');
-        sctx.fillStyle = grad;
-        sctx.fillRect(0, 0, w, h);
+        // Preload all photos in memory so swaps are instant with zero stale frame flash
+        photos.forEach((p) => { if (p && p.url) { const pre = new Image(); pre.src = p.url; } });
 
-        const drawCover = (src, sw, sh) => {
-          if (!sw || !sh) return false;
-          const scale = Math.max(w / sw, h / sh);
-          const dw = sw * scale, dh = sh * scale;
-          sctx.drawImage(src, (w - dw) / 2, (h - dh) / 2, dw, dh);
-          return true;
-        };
+        const playStep = () => {
+          if (myGen !== photoSlideGen) return;
+          if (state.activeScreenKey !== screenKey || state.screens[screenKey].type !== 'photos') return;
+          const list = state.screens[screenKey].photos || [];
+          if (!list.length) return;
+          const idx = (photoSlideIdx[screenKey] || 0) % list.length;
+          const item = list[idx];
 
-        let captured = false;
-        try {
-          if (wp && wp.type === 'video') {
-            const vid = getDeckForSlot(slotKey);
-            if (vid && vid.readyState >= 2 && vid.videoWidth) {
-              captured = drawCover(vid, vid.videoWidth, vid.videoHeight);
-            }
-          } else if (wp && wp.type === 'image') {
-            const img = document.getElementById('bgImage');
-            if (img && img.src === wp.url && img.complete && img.naturalWidth) {
-              captured = drawCover(img, img.naturalWidth, img.naturalHeight);
-            }
-          } else if (wp && wp.type === 'canvas' && wpCanvas) {
-            sctx.drawImage(wpCanvas, 0, 0, w, h);
-            captured = true;
-          }
-        } catch (_) {}
+          // 1. Brief blackish veil & swap src while hidden
+          img.style.transition = 'none';
+          img.style.opacity = '0';
+          img.style.transform = 'scale(1.0)';
+          curtain.style.opacity = '0.92';
+          img.src = item.url;
+          void img.offsetWidth;
 
-        // If incoming video hasn't decoded its very first frame yet, reuse the exact last cached frame from DB/RAM!
-        if (!captured && slotFrameCache[slotKey]) {
-          sctx.drawImage(slotFrameCache[slotKey], 0, 0, w, h);
-          captured = true;
-        }
-        return { canvas: snap, captured };
-      }
+          // 2. Smoothly fade in Photo N (1.1s fade, 4.2s subtle Ken Burns zoom)
+          photoSlideTimers.push(setTimeout(() => {
+            if (myGen !== photoSlideGen) return;
+            img.style.transition = 'opacity 1.1s ease-in-out, transform 4.2s linear';
+            img.style.opacity = '1';
+            img.style.transform = 'scale(1.045)';
+            curtain.style.opacity = '0.08';
+          }, 180));
 
-      // Vibrant Pure-White Prismatic Puzzle Shatter -> Reassemble Bridge (ZERO LAG + Live Video Frame Streaming!)
-      let puzzleTransitionRaf = null;
-      function runPuzzleBridgeTransition(fromSlotKey, toSlotKey, targetWp, toTimerOn) {
-        const tCanvas = document.getElementById('wpTransitionCanvas');
-        if (!tCanvas) {
-          applyWallpaper(targetWp, false, true, toSlotKey);
-          return;
-        }
-        if (puzzleTransitionRaf) cancelAnimationFrame(puzzleTransitionRaf);
+          if (list.length > 1) {
+            // 3. Slowly fade back to blackish screen while preserving the continuous smooth zoom (zero pixel jump!)
+            photoSlideTimers.push(setTimeout(() => {
+              if (myGen !== photoSlideGen) return;
+              img.style.transition = 'opacity 0.9s ease-in-out, transform 4.2s linear';
+              img.style.opacity = '0';
+              curtain.style.opacity = '0.92';
+            }, 3100));
 
-        const W = window.innerWidth;
-        const H = window.innerHeight;
-        tCanvas.width = W;
-        tCanvas.height = H;
-        const tctx = tCanvas.getContext('2d');
-
-        // 1. Immediately snapshot outgoing visual & cache it as that slot's exact "last left-off frame"!
-        const outCapture = captureSlotFrame(fromSlotKey, state.wallpapers[fromSlotKey], W, H);
-        const outSnap = outCapture.canvas;
-        if (outCapture.captured) slotFrameCache[fromSlotKey] = outSnap;
-
-        // Save exact timestamp of outgoing video into persistent DB so next switch resumes at exact second
-        const outVid = getDeckForSlot(fromSlotKey);
-        if (state.wallpapers[fromSlotKey]?.type === 'video' && outVid) {
-          saveVideoTimestamp(fromSlotKey, outVid);
-        }
-
-        tCanvas.classList.remove('hidden');
-
-        // 2. Immediately start incoming video/visual & rhythmic equal-power audio crossfade
-        playTransitionBridgeChime(toTimerOn);
-        applyWallpaper(targetWp, false, true, toSlotKey);
-
-        // Grab instant incoming snapshot (uses exact last cached frame of the 2nd video if still seeking — ZERO LAG!)
-        let inCapture = captureSlotFrame(toSlotKey, targetWp, W, H);
-        let inSnap = inCapture.canvas;
-        const inVid = targetWp.type === 'video' ? getDeckForSlot(toSlotKey) : null;
-
-        // 3. 1-Second 26x Pixel-Deep Zoom (Screen 1) -> Vibrant White Circular Portal Expansion (Screen 2)
-        const totalDuration = 1000; // Crisp 1-second transition
-        const startTs = performance.now();
-        const maxR = Math.hypot(W * 0.5, H * 0.5) * 1.06;
-
-        const easeInExpo = (x) => (x <= 0 ? 0 : Math.pow(2, 9 * (x - 1)));
-        const easeInOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-        const easeOutQuart = (x) => 1 - Math.pow(1 - x, 4);
-
-        const liveBuf = document.createElement('canvas');
-        liveBuf.width = W;
-        liveBuf.height = H;
-        const liveCtx = liveBuf.getContext('2d');
-
-        const frame = (now) => {
-          const elapsed = now - startTs;
-          const p = Math.min(1, elapsed / totalDuration);
-
-          // Stream live moving frame from incoming video (or instant cached last-left-off frame)
-          let activeInSource = inSnap;
-          if (inVid && inVid.readyState >= 2 && inVid.videoWidth) {
-            try {
-              const scale = Math.max(W / inVid.videoWidth, H / inVid.videoHeight);
-              const dw = inVid.videoWidth * scale, dh = inVid.videoHeight * scale;
-              liveCtx.drawImage(inVid, (W - dw) / 2, (H - dh) / 2, dw, dh);
-              activeInSource = liveBuf;
-            } catch (_) {}
-          } else if (!inCapture.captured && elapsed > 50) {
-            inCapture = captureSlotFrame(toSlotKey, targetWp, W, H);
-            inSnap = inCapture.canvas;
-            activeInSource = inSnap;
-          }
-
-          tctx.clearRect(0, 0, W, H);
-          const cx = W * 0.5;
-          const cy = H * 0.5;
-
-          // PHASE 1 (0.00 -> 1.00 background): Screen 1 zooms 1.0x -> 26.0x straight into raw center pixels!
-          const zoomNorm = Math.min(1, p / 0.68);
-          const zoomOut = 1.0 + easeInExpo(zoomNorm) * 25.0; // Reaches 26x macro pixel zoom!
-
-          tctx.save();
-          tctx.translate(cx, cy);
-          tctx.scale(zoomOut, zoomOut);
-          // Switch to crisp nearest-neighbor pixel rendering past 5x so you genuinely dive into Screen 1's raw pixels!
-          tctx.imageSmoothingEnabled = zoomOut < 5.0;
-          tctx.drawImage(outSnap, -cx, -cy, W, H);
-          tctx.restore();
-          tctx.imageSmoothingEnabled = true;
-
-          // PHASE 2 (0.34 -> 1.00): Screen 2 expands outward from the center pixel in a PURE CIRCULAR PORTAL to website borders!
-          if (p > 0.34) {
-            const cp = Math.min(1, (p - 0.34) / 0.66);
-            const easedR = easeInOutCubic(cp);
-            const radius = Math.max(1, easedR * maxR);
-
-            // Circular clip revealing Screen 2 cleanly (zero rectangular box!)
-            tctx.save();
-            tctx.beginPath();
-            tctx.arc(cx, cy, radius, 0, Math.PI * 2);
-            tctx.clip();
-
-            // Subtle forward settle inside the circle (1.14x -> 1.00x) so Screen 2 feels deeply connected to the zoom
-            const settleScale = 1.0 + (1 - easeOutQuart(cp)) * 0.14;
-            tctx.translate(cx, cy);
-            tctx.scale(settleScale, settleScale);
-            tctx.drawImage(activeInSource, -cx, -cy, W, H);
-            tctx.restore();
-
-            // Vibrant pure-white glowing circular shockwave rim expanding with the portal edge
-            const rimFade = cp < 0.82 ? 1 : Math.max(0, 1 - (cp - 0.82) / 0.18);
-            if (rimFade > 0.01) {
-              tctx.save();
-              // Soft luminous white outer halo ring
-              const ringGrad = tctx.createRadialGradient(cx, cy, Math.max(0, radius - 26), cx, cy, radius + 34);
-              ringGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
-              ringGrad.addColorStop(0.42, `rgba(255, 255, 255, ${(0.85 * rimFade).toFixed(3)})`);
-              ringGrad.addColorStop(0.65, `rgba(210, 248, 255, ${(0.38 * rimFade).toFixed(3)})`);
-              ringGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-              tctx.fillStyle = ringGrad;
-              tctx.fillRect(0, 0, W, H);
-
-              // Razor-sharp pure-white core circular border
-              tctx.shadowColor = 'rgba(255, 255, 255, 1)';
-              tctx.shadowBlur = 22 * rimFade;
-              tctx.strokeStyle = `rgba(255, 255, 255, ${(0.98 * rimFade).toFixed(3)})`;
-              tctx.lineWidth = Math.max(1.5, 4.5 * (1 - cp * 0.55));
-              tctx.beginPath();
-              tctx.arc(cx, cy, radius, 0, Math.PI * 2);
-              tctx.stroke();
-              tctx.restore();
-            }
-          }
-
-          // Center white spark ignition right as the 26x pixel splits open into the circular portal (0.24 -> 0.52)
-          if (p > 0.24 && p < 0.54) {
-            const ig = Math.sin(((p - 0.24) / 0.30) * Math.PI);
-            tctx.save();
-            const sparkR = 16 + ig * 110;
-            const igGrad = tctx.createRadialGradient(cx, cy, 0, cx, cy, sparkR);
-            igGrad.addColorStop(0, `rgba(255, 255, 255, ${(0.95 * ig).toFixed(3)})`);
-            igGrad.addColorStop(0.5, `rgba(255, 255, 255, ${(0.45 * ig).toFixed(3)})`);
-            igGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-            tctx.fillStyle = igGrad;
-            tctx.beginPath();
-            tctx.arc(cx, cy, sparkR, 0, Math.PI * 2);
-            tctx.fill();
-            tctx.restore();
-          }
-
-          if (p < 1) {
-            puzzleTransitionRaf = requestAnimationFrame(frame);
-          } else {
-            if (activeInSource === liveBuf) {
-              const saved = document.createElement('canvas');
-              saved.width = W; saved.height = H;
-              saved.getContext('2d').drawImage(liveBuf, 0, 0);
-              slotFrameCache[toSlotKey] = saved;
-            }
-            tctx.clearRect(0, 0, W, H);
-            tCanvas.classList.add('hidden');
-            puzzleTransitionRaf = null;
+            // 4. Strictly advance to NEXT distinct photo after brief black beat (4.15s total per photo)
+            photoSlideTimers.push(setTimeout(() => {
+              if (myGen !== photoSlideGen) return;
+              photoSlideIdx[screenKey] = (idx + 1) % list.length;
+              playStep();
+            }, 4150));
           }
         };
-        puzzleTransitionRaf = requestAnimationFrame(frame);
+        playStep();
       }
 
-      function syncWallpaperToTimerState(withPuzzleBridge = false) {
-        const fromSlotKey = activeSlotKey;
-        const toSlotKey = state.timer.running ? 'timerOn' : 'timerOff';
-        const target = state.wallpapers[toSlotKey];
-        if (!target) return;
+      function applyScreenVisual(screenKey, audioFadeMode = false) {
+        const key = state.screens[screenKey] ? screenKey : 'screen1';
+        state.activeScreenKey = key;
+        const cfg = state.screens[key];
+        state.wallpaper = { type: cfg.type, preset: cfg.preset || 'aurora', url: cfg.url || '' };
 
-        // If already displaying this exact slot & visual, skip
-        if (
-          fromSlotKey === toSlotKey &&
-          state.wallpaper.type === target.type &&
-          state.wallpaper.preset === target.preset &&
-          state.wallpaper.url === target.url
-        ) return;
+        const bgVideo = getActiveBgVideo();
+        const slideWrap = document.getElementById('bgSlideshowWrap');
 
-        if (withPuzzleBridge) {
-          runPuzzleBridgeTransition(fromSlotKey, toSlotKey, target, state.timer.running);
-        } else {
-          applyWallpaper(target, false, true, toSlotKey);
-        }
-      }
-
-      function applyWallpaper(wp, shouldBroadcast = false, crossfadeAudio = false, slotKeyOverride = null) {
-        const prevSlotKey = activeSlotKey;
-        const nextSlotKey = slotKeyOverride || (state.timer.running ? 'timerOn' : 'timerOff');
-        const prevVideo = getDeckForSlot(prevSlotKey);
-        const prevWasVideo = state.wallpaper.type === 'video';
-
-        activeSlotKey = nextSlotKey;
-        state.wallpaper = { ...wp };
-
-        const bgImage = document.getElementById('bgImage');
-        const unlockBtn = document.getElementById('bgAudioUnlockBtn');
-
+        clearPhotoSlideshow();
         stopWallpaperCanvasLoop();
         wpCanvas.classList.add('hidden');
-        bgImage.classList.add('hidden');
-        unlockBtn.classList.add('hidden');
+        if (slideWrap) slideWrap.classList.add('hidden');
 
-        const wantAudio = state.settings.bgVideoAudio && !state.settings.bgMuted && !state.music.playing;
-
-        if (wp.type === 'video' && wp.url) {
-          const nextVideo = getDeckForSlot(nextSlotKey);
-          const otherVideo = getDeckForSlot(nextSlotKey === 'timerOn' ? 'timerOff' : 'timerOn');
-
-          // Only set src when URL actually changed — keeps video pre-buffered at exact last frame for 0ms resume!
-          const isNewSrc = nextVideo.dataset.assignedUrl !== wp.url;
-          if (isNewSrc) {
-            nextVideo.src = wp.url;
-            nextVideo.dataset.assignedUrl = wp.url;
-            restoreVideoTimestamp(nextSlotKey, nextVideo);
-          }
-
-          nextVideo.classList.remove('hidden');
-          nextVideo.style.zIndex = '1';
-
-          if (otherVideo && otherVideo !== nextVideo) {
-            // INSTANT mute & stop of Screen 1's audio the millisecond Timer button is pressed!
-            const prevRaf = videoFadeTimers.get(otherVideo);
-            if (prevRaf) { cancelAnimationFrame(prevRaf); videoFadeTimers.delete(otherVideo); }
-            saveVideoTimestamp(prevSlotKey, otherVideo);
-            otherVideo.muted = true;
-            otherVideo.volume = 0;
-            otherVideo.pause();
-            otherVideo.style.zIndex = '0';
-            otherVideo.classList.add('hidden');
-          }
-
-          if (wantAudio) {
-            nextVideo.muted = false;
-            nextVideo.volume = crossfadeAudio ? (state.settings.bgVideoVolume * 0.16) : state.settings.bgVideoVolume;
-          } else {
-            nextVideo.muted = true;
-            nextVideo.volume = 0;
-          }
-
-          // Start Screen 2 playing immediately on the very next microsecond with fast slow-to-BOOM surge!
-          const playPromise = nextVideo.play();
-          if (wantAudio && crossfadeAudio) {
-            boomFadeInVideo(nextVideo, state.settings.bgVideoVolume, 720);
-          }
-          if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch(() => {
-              nextVideo.muted = true;
-              nextVideo.play().catch(() => {});
-              if (wantAudio) unlockBtn.classList.remove('hidden');
-            });
-          }
-          // Mobile/Safari safety net: if remote video stalls at readyState 0, show live animated canvas instead of black screen
-          const assignedCheck = wp.url;
-          setTimeout(() => {
-            if (state.wallpaper.type === 'video' && state.wallpaper.url === assignedCheck && nextVideo.readyState === 0) {
-              const fb = nextSlotKey === 'timerOn' ? 'cosmos' : 'aurora';
-              wpCanvas.classList.remove('hidden');
-              resizeWallpaper();
-              state.wallpaper = { type: 'canvas', preset: fb, url: '' };
-              initWallpaperParticles();
-              startWallpaperCanvasLoop();
+        if (cfg.type === 'video' && cfg.url) {
+          if (bgVideo) {
+            if (bgVideoLoopTimer) { clearTimeout(bgVideoLoopTimer); bgVideoLoopTimer = null; }
+            if (bgVideo.dataset.assignedUrl !== cfg.url) {
+              bgVideo.src = cfg.url;
+              bgVideo.dataset.assignedUrl = cfg.url;
             }
-          }, 2600);
+            bgVideo.style.opacity = '1';
+            bgVideo.classList.remove('hidden');
+            bgVideo.play().catch(() => {});
+          }
         } else {
-          // Incoming is Photo or Canvas: save & smoothly fade out any playing video deck
-          const vidOff = document.getElementById('bgVideo');
-          const vidOn = document.getElementById('bgVideoB');
-          [
-            { el: vidOff, key: 'timerOff' },
-            { el: vidOn, key: 'timerOn' }
-          ].forEach(({ el, key }) => {
-            if (!el) return;
-            const prevRaf = videoFadeTimers.get(el);
-            if (prevRaf) { cancelAnimationFrame(prevRaf); videoFadeTimers.delete(el); }
-            saveVideoTimestamp(key, el);
-            el.muted = true;
-            el.volume = 0;
-            el.pause();
-            el.classList.add('hidden');
-          });
-
-          if (wp.type === 'canvas') {
+          if (bgVideo) {
+            bgVideo.pause();
+            bgVideo.muted = true;
+            bgVideo.volume = 0;
+            bgVideo.classList.add('hidden');
+          }
+          if (cfg.type === 'photos' && cfg.photos && cfg.photos.length) {
+            startPhotoSlideshow(key, cfg.photos);
+          } else {
             resizeWallpaper();
             wpCanvas.classList.remove('hidden');
             initWallpaperParticles();
             startWallpaperCanvasLoop();
-          } else if (wp.type === 'image' && wp.url) {
-            bgImage.src = wp.url;
-            bgImage.classList.remove('hidden');
           }
         }
 
-        if (shouldBroadcast && broadcast && !(wp.url && wp.url.startsWith('blob:'))) {
-          broadcast.postMessage({ type: 'WALLPAPERS_DUAL_UPDATE', wallpapers: state.wallpapers });
-        }
+        syncActiveScreenAudio(audioFadeMode);
         renderDevSlotUI();
         renderWpPresets();
       }
 
-      // Periodically persist active video timestamp every 2s so even page reloads resume at exact point
-      setInterval(() => {
-        if (state.wallpaper.type === 'video') {
-          const v = getActiveBgVideo();
-          if (v && !v.paused) saveVideoTimestamp(activeSlotKey, v);
+      let screenFadeTimer = null;
+      function switchActiveScreen(screenKey) {
+        if (!state.screens[screenKey] || state.activeScreenKey === screenKey) return;
+        const veil = document.getElementById('bgScreenFade');
+        if (screenFadeTimer) clearTimeout(screenFadeTimer);
+        if (veil) {
+          veil.style.opacity = '0.58';
+          screenFadeTimer = setTimeout(() => {
+            applyScreenVisual(screenKey, 'screen');
+            requestAnimationFrame(() => { veil.style.opacity = '0'; });
+          }, 150);
+        } else {
+          applyScreenVisual(screenKey, 'screen');
         }
-      }, 2000);
+      }
+
+      function syncWallpaperToTimerState() {
+        // Timer ON/OFF no longer swaps visuals; visuals are controlled per web-screen (1, 2, 3)
+      }
+
+      // Seamless dual-deck crossfade sync: starts fading in Track 2 about 2.8s before Track 1 ends!
+      (() => {
+        audioDecks().forEach((deck, deckNum) => {
+          if (!deck) return;
+          deck.addEventListener('timeupdate', () => {
+            if (deckNum !== activeDeckIdx || isCrossfadingTrack || deck.paused) return;
+            const dur = deck.duration;
+            if (!Number.isFinite(dur) || dur < 6) return;
+            const remain = dur - deck.currentTime;
+            if (remain <= 2.8 && remain > 0.15) {
+              const key = state.activeScreenKey || 'screen1';
+              const cfg = state.screens[key];
+              if (cfg && cfg.musicTracks && cfg.musicTracks.length > 1) {
+                triggerNextScreenTrack();
+              }
+            }
+          });
+          deck.addEventListener('ended', () => {
+            if (deckNum !== activeDeckIdx || isCrossfadingTrack) return;
+            triggerNextScreenTrack();
+          });
+        });
+        // Smooth 1-second slow black screen breath when an MP4 video ends on any web-screen
+        const vid = getActiveBgVideo();
+        if (vid) {
+          vid.addEventListener('ended', () => {
+            const key = state.activeScreenKey || 'screen1';
+            if (!state.screens[key] || state.screens[key].type !== 'video') return;
+            if (bgVideoLoopTimer) clearTimeout(bgVideoLoopTimer);
+            vid.style.opacity = '0';
+            bgVideoLoopTimer = setTimeout(() => {
+              bgVideoLoopTimer = null;
+              if (!state.screens[state.activeScreenKey] || state.screens[state.activeScreenKey].type !== 'video') return;
+              vid.currentTime = 0;
+              vid.play().catch(() => {});
+              requestAnimationFrame(() => { vid.style.opacity = '1'; });
+            }, 1000);
+          });
+        }
+      })();
+
+      // =========================================================================
+      // USER THEME MODE (NIGHT / DAY / EYE COMFORT) + RADIAL WAVE TRANSITION + LAYOUT TRANSPARENCY
+      // =========================================================================
+      function applyLayoutTransparency(pct) {
+        const clamped = Math.max(10, Math.min(92, Number(pct) || 48));
+        state.settings.layoutTransparency = clamped;
+        const opacity = 1 - (clamped / 100); // Higher transparency slider = more see-through
+        const root = document.documentElement;
+        root.style.setProperty('--ui-alpha', Math.max(0.12, Math.min(0.88, opacity * 0.95)).toFixed(2));
+        root.style.setProperty('--ui-panel-alpha', Math.max(0.32, Math.min(0.95, opacity * 1.15 + 0.18)).toFixed(2));
+        root.style.setProperty('--ui-timer-alpha', Math.max(0.06, Math.min(0.72, opacity * 0.58)).toFixed(2));
+        root.style.setProperty('--ui-s2-alpha', Math.max(0.04, Math.min(0.50, opacity * 0.24)).toFixed(2));
+        const lbl = document.getElementById('transparencyLabel');
+        if (lbl) lbl.textContent = `${clamped}% Transparent`;
+        const slider = document.getElementById('layoutTransparencySlider');
+        if (slider) slider.value = String(clamped);
+      }
 
       // =========================================================================
       // DEEP AI FACE MESH (478 3D LANDMARKS + 52 BLENDSHAPES + EAR BLINK + LIVENESS)
@@ -3487,7 +3375,7 @@
         state.timer.intervalId = setInterval(() => {
           state.timer.elapsedSec++;
           state.user.todaySeconds++;
-          syncSelfPresence(true);
+          if (state.timer.elapsedSec % 15 === 0) syncSelfPresence(true);
 
           if (state.timer.targetSec > 0 && state.timer.elapsedSec >= state.timer.targetSec) {
             pauseTimer(false);
@@ -3587,7 +3475,6 @@
         state.dataset.unshift(row);
         if (state.dataset.length > 500) state.dataset.pop();
         safeStore.set('cy4k_dataset_v1', state.dataset);
-        localVault.saveEncrypted('cy4k_dataset_v1', state.dataset);
         renderDatasetTables();
       }
 
@@ -4227,12 +4114,12 @@
             const validPreset = WP_PRESETS.some(p => p.id === w.preset) ? w.preset : fallbackPreset;
             return { type: 'canvas', preset: validPreset, url: '' };
           };
-          const remoteWp = await cloudRequest('cy4k/wallpapers');
-          if (remoteWp && (remoteWp.timerOff || remoteWp.timerOn)) {
-            if (remoteWp.timerOff) state.wallpapers.timerOff = sanitizeWp(remoteWp.timerOff, 'aurora');
-            if (remoteWp.timerOn) state.wallpapers.timerOn = sanitizeWp(remoteWp.timerOn, 'cosmos');
-            syncWallpaperToTimerState(false);
-            renderDevSlotUI();
+          const remoteSc = await cloudRequest('cy4k/screens');
+          if (remoteSc && remoteSc.screens) {
+            ['screen1', 'screen2', 'screen3'].forEach((k) => {
+              if (remoteSc.screens[k]) state.screens[k] = Object.assign(state.screens[k], remoteSc.screens[k]);
+            });
+            applyScreenVisual(state.activeScreenKey);
           }
         })();
 
@@ -4262,13 +4149,13 @@
         // Smart background sync + live timer heartbeat push every 3.5s
         syncNow();
         cloudSync.pollTimer = setInterval(() => {
-          if (document.hidden) return; // Prevents background API overflow when tab is minimized
+          if (document.hidden || state.viewMode !== 'group') return;
           syncNow();
           const active = getActiveGroup();
           if (active && state.user.name && state.timer.running) {
             cloudPushSelfMember(active.id, true);
           }
-        }, 5000);
+        }, 12000);
       }
 
       function ensureUserIdentity(rawName) {
@@ -4302,7 +4189,6 @@
         };
         saveDb(db);
         safeStore.set('cy4k_user', state.user);
-        localVault.saveEncrypted('cy4k_user', state.user);
       }
 
       function initGroups() {
@@ -4402,6 +4288,9 @@
 
       // Live heartbeat expiry check for real users across tabs (no fake simulation)
       setInterval(() => {
+        if (document.hidden || state.viewMode !== 'group') return;
+        const lb = document.getElementById('leaderboardPanel');
+        if (!lb || lb.classList.contains('hidden')) return;
         const now = Date.now();
         let changed = false;
         state.groups.forEach(grp => {
@@ -4414,10 +4303,8 @@
           });
         });
         if (changed) persistGroupsToDb();
-        if (!document.getElementById('leaderboardPanel').classList.contains('hidden')) {
-          renderLeaderboard();
-        }
-      }, 2000);
+        renderLeaderboard();
+      }, 5000);
 
       function renderLeaderboard() {
         const grp = getActiveGroup();
@@ -4744,15 +4631,17 @@
         playBtn.innerHTML = state.music.playing
           ? '<i data-lucide="pause" class="w-3.5 h-3.5 fill-current"></i>'
           : '<i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>';
-        if (window.lucide) window.lucide.createIcons();
-      window.addEventListener('load', () => { if (window.lucide) window.lucide.createIcons(); });
+        const refreshLucideIcons = () => { if (window.lucide) window.lucide.createIcons(); };
+      refreshLucideIcons();
+      window.addEventListener('DOMContentLoaded', refreshLucideIcons, { once: true });
+      window.addEventListener('load', refreshLucideIcons, { once: true });
       }
 
       function renderWpPresets() {
         const grid = document.getElementById('wpPresetGrid');
         if (!grid) return;
         grid.innerHTML = '';
-        const slotWp = state.wallpapers[state.devActiveSlot] || state.wallpaper;
+        const slotWp = state.screens[state.devActiveSlot] || state.screens.screen1;
         WP_PRESETS.forEach(wp => {
           const active = slotWp.type === 'canvas' && slotWp.preset === wp.id;
           const btn = document.createElement('button');
@@ -4762,9 +4651,13 @@
           btn.innerHTML = `<span class="text-base">${wp.emoji}</span><span class="text-[10.5px]">${wp.name}</span>`;
           btn.addEventListener('click', () => {
             playUiSound('click');
-            const label = state.devActiveSlot === 'timerOn' ? 'Timer ON Screen' : 'Timer OFF Screen';
-            setSlotWallpaper(state.devActiveSlot, { type: 'canvas', preset: wp.id, url: '' }, true);
-            showToast(`${label} set to ${wp.name}`);
+            const cfg = state.screens[state.devActiveSlot];
+            cfg.type = 'canvas';
+            cfg.preset = wp.id;
+            persistScreens();
+            renderDevSlotUI();
+            applyScreenVisual(state.devActiveSlot);
+            showToast(`${state.devActiveSlot.replace('screen', 'Screen ')} set to ${wp.name}`);
           });
           grid.appendChild(btn);
         });
@@ -4952,18 +4845,7 @@
             : '<i data-lucide="volume-2" class="w-4 h-4 text-cyan-300"></i>';
           if (window.lucide) window.lucide.createIcons();
 
-          const activeVid = getActiveBgVideo();
-          const inactiveVid = getInactiveBgVideo();
-          if (inactiveVid) { inactiveVid.muted = true; inactiveVid.volume = 0; }
-          if (activeVid && state.wallpaper.type === 'video') {
-            if (muted || !state.settings.bgVideoAudio || state.music.playing) {
-              activeVid.muted = true;
-              activeVid.volume = 0;
-            } else {
-              activeVid.muted = false;
-              activeVid.volume = state.settings.bgVideoVolume;
-            }
-          }
+          syncActiveScreenAudio();
           const customAudioEl = document.getElementById('customAudioEl');
           if (customAudioEl) {
             customAudioEl.muted = muted;
@@ -5108,10 +4990,7 @@
 
         // Background audio unlock button
         document.getElementById('bgAudioUnlockBtn').addEventListener('click', () => {
-          const bgVideo = getActiveBgVideo();
-          bgVideo.muted = false;
-          bgVideo.volume = state.settings.bgVideoVolume;
-          bgVideo.play().catch(() => {});
+          syncActiveScreenAudio();
           document.getElementById('bgAudioUnlockBtn').classList.add('hidden');
         });
 
@@ -5379,16 +5258,21 @@
           });
         });
 
-        // 2-Slot Selector Buttons (Timer OFF Screen vs Timer ON Screen)
+        // 3-Screen Selector Buttons (Screen 1, Screen 2, Screen 3)
         document.querySelectorAll('.dev-slot-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             playUiSound('click');
             state.devActiveSlot = btn.dataset.wpSlot;
             renderDevSlotUI();
             renderWpPresets();
-            applyWallpaper(state.wallpapers[state.devActiveSlot], false, false, state.devActiveSlot);
-            showToast(state.devActiveSlot === 'timerOn' ? 'Editing Timer ON Screen' : 'Editing Timer OFF Screen');
+            applyScreenVisual(state.devActiveSlot);
+            showToast('Editing ' + state.devActiveSlot.replace('screen', 'Screen '));
           });
+        });
+        // User Settings: Layout Transparency
+        document.getElementById('layoutTransparencySlider').addEventListener('input', (e) => {
+          applyLayoutTransparency(e.target.value);
+          safeStore.set('cy4k_settings', state.settings);
         });
 
         // UNIVERSAL 1-STEP UNDO ON EMPTY BACKGROUND / BACKDROP TAP
@@ -5616,9 +5500,7 @@
           state.settings.bgVideoVolume = parseFloat(e.target.value);
           document.getElementById('bgVolLabel').textContent = `${Math.round(state.settings.bgVideoVolume * 100)}%`;
           safeStore.set('cy4k_settings', state.settings);
-          if (state.wallpaper.type === 'video' && state.settings.bgVideoAudio && !state.music.playing) {
-            getActiveBgVideo().volume = state.settings.bgVideoVolume;
-          }
+          syncActiveScreenAudio();
         });
         document.getElementById('alarmToneSelect').addEventListener('change', (e) => {
           state.settings.alarmTone = e.target.value;
@@ -5698,33 +5580,86 @@
           document.getElementById('devLockGate').classList.remove('hidden');
         });
 
-        // Developer media uploads & URL (applies to selected Timer OFF or Timer ON slot)
+        // Developer media uploads per screen: 1 MP4 video max, Multiple Photos slideshow, Multiple Custom MP3 music
         document.getElementById('devVideoFileInput').addEventListener('change', (e) => {
           const file = e.target.files && e.target.files[0];
+          e.target.value = '';
           if (!file) return;
           const url = URL.createObjectURL(file);
-          const slotLabel = state.devActiveSlot === 'timerOn' ? 'Timer ON Screen' : 'Timer OFF Screen';
-          setSlotWallpaper(state.devActiveSlot, { type: 'video', preset: '', url }, false);
-          showToast(`${slotLabel} video applied with audio ON`);
+          const cfg = state.screens[state.devActiveSlot];
+          cfg.type = 'video';
+          cfg.url = url;
+          cfg.videoName = file.name;
+          persistScreens();
+          applyScreenVisual(state.devActiveSlot);
+          const hasMusic = cfg.musicTracks && cfg.musicTracks.length > 0;
+          showToast(`${state.devActiveSlot.replace('screen', 'Screen ')} MP4 set${hasMusic ? ' (Custom music active, video audio shut)' : ''}`);
         });
         document.getElementById('devImageFileInput').addEventListener('change', (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          const url = URL.createObjectURL(file);
-          const slotLabel = state.devActiveSlot === 'timerOn' ? 'Timer ON Screen' : 'Timer OFF Screen';
-          setSlotWallpaper(state.devActiveSlot, { type: 'image', preset: '', url }, false);
-          showToast(`${slotLabel} photo applied (CPU canvas paused)`);
+          const files = e.target.files ? Array.from(e.target.files) : [];
+          e.target.value = '';
+          if (!files.length) return;
+          const cfg = state.screens[state.devActiveSlot];
+          files.forEach((f) => {
+            if (!cfg.photos.some((p) => p.name === f.name && p.size === f.size)) {
+              cfg.photos.push({ id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), url: URL.createObjectURL(f), name: f.name, size: f.size });
+            }
+          });
+          cfg.type = 'photos';
+          photoSlideIdx[state.devActiveSlot] = 0;
+          persistScreens();
+          applyScreenVisual(state.devActiveSlot);
+          showToast(`Added ${files.length} photo(s) to ${state.devActiveSlot.replace('screen', 'Screen ')} slideshow`);
+        });
+        document.getElementById('devClearPhotosBtn').addEventListener('click', () => {
+          const cfg = state.screens[state.devActiveSlot];
+          cfg.photos = [];
+          if (cfg.type === 'photos') cfg.type = 'canvas';
+          persistScreens();
+          applyScreenVisual(state.devActiveSlot);
+          showToast('Screen photos cleared');
+        });
+        document.getElementById('devMusicFileInput').addEventListener('change', (e) => {
+          const files = e.target.files ? Array.from(e.target.files) : [];
+          e.target.value = '';
+          if (!files.length) return;
+          const cfg = state.screens[state.devActiveSlot];
+          files.forEach((f) => {
+            cfg.musicTracks.push({ id: 'mu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), url: URL.createObjectURL(f), name: f.name.replace(/\.[^.]+$/, '') });
+          });
+          persistScreens();
+          renderDevSlotUI();
+          if (state.activeScreenKey === state.devActiveSlot) syncActiveScreenAudio();
+          showToast(`Added ${files.length} custom music track(s) (takes priority over video audio)`);
+        });
+        document.getElementById('devClearMusicBtn').addEventListener('click', () => {
+          const cfg = state.screens[state.devActiveSlot];
+          cfg.musicTracks = [];
+          persistScreens();
+          renderDevSlotUI();
+          if (state.activeScreenKey === state.devActiveSlot) syncActiveScreenAudio();
+          showToast('Screen custom music cleared');
         });
         document.getElementById('devApplyUrlBtn').addEventListener('click', () => {
           const url = document.getElementById('devMediaUrlInput').value.trim();
           if (!url || !url.startsWith('https://')) {
-            showToast('Please enter a valid https:// video or image URL');
+            showToast('Please enter a valid https:// video or photo URL');
             return;
           }
           const isVideo = /\.(mp4|webm|ogg)(\?|$)/i.test(url);
-          const slotLabel = state.devActiveSlot === 'timerOn' ? 'Timer ON Screen' : 'Timer OFF Screen';
-          setSlotWallpaper(state.devActiveSlot, { type: isVideo ? 'video' : 'image', preset: '', url }, true);
-          showToast(`${slotLabel} ${isVideo ? 'video' : 'photo'} updated!`);
+          const cfg = state.screens[state.devActiveSlot];
+          if (isVideo) {
+            cfg.type = 'video';
+            cfg.url = url;
+            cfg.videoName = 'HTTPS Video';
+          } else {
+            cfg.photos.push({ id: 'ph_' + Date.now(), url, name: 'URL Photo' });
+            cfg.type = 'photos';
+          }
+          document.getElementById('devMediaUrlInput').value = '';
+          persistScreens();
+          applyScreenVisual(state.devActiveSlot);
+          showToast(`${state.devActiveSlot.replace('screen', 'Screen ')} ${isVideo ? 'MP4 video' : 'photo'} applied!`);
         });
 
         // Zero-Trust Firebase Server Admin Sign-In
@@ -5761,53 +5696,32 @@
           }
         });
 
-        // Global Live Sync publish (Publishes BOTH Timer OFF & Timer ON slots worldwide!)
+        // Global Live Sync publish (Publishes all 3 screens worldwide!)
         document.getElementById('devPublishGlobalBtn').addEventListener('click', async () => {
           const endpoint = document.getElementById('devSyncEndpointInput').value.trim();
           state.settings.syncEndpoint = endpoint;
           safeStore.set('cy4k_settings', state.settings);
-
-          const cleanForGlobal = (slot, fallbackPreset) => {
-            if (!slot || !slot.type) return { type: 'canvas', preset: fallbackPreset, url: '' };
-            if ((slot.type === 'video' || slot.type === 'image') && (!slot.url || slot.url.startsWith('blob:'))) {
-              return { type: 'canvas', preset: fallbackPreset, url: '' };
-            }
-            return slot;
-          };
-          const hadLocalBlob = [state.wallpapers.timerOff, state.wallpapers.timerOn]
-            .some(s => s && s.url && s.url.startsWith('blob:'));
-          const payload = {
-            timerOff: cleanForGlobal(state.wallpapers.timerOff, 'aurora'),
-            timerOn: cleanForGlobal(state.wallpapers.timerOn, 'cosmos'),
-            updatedAt: new Date().toISOString()
-          };
-          if (hadLocalBlob) {
-            showToast('Local device files cannot sync globally — use HTTPS URLs or live presets for mobile/friends');
-          }
-
+          persistScreens();
+          const payload = { screens: safeStore.get('cy4k_screens_v3', state.screens), updatedAt: new Date().toISOString() };
           if (!endpoint) {
-            if (broadcast) broadcast.postMessage({ type: 'WALLPAPERS_DUAL_UPDATE', wallpapers: payload });
-            showToast('Published BOTH screens to local tabs (add Firebase URL for global sync)');
+            if (broadcast) broadcast.postMessage({ type: 'SCREENS_UPDATE', screens: payload.screens });
+            showToast('Published all 3 screens to local tabs');
             return;
           }
-          if (!endpoint.startsWith('https://')) {
-            showToast('Global endpoint must use https://');
-            return;
-          }
+          if (!endpoint.startsWith('https://')) { showToast('Global endpoint must use https://'); return; }
           try {
             const base = normalizeCloudBaseUrl(endpoint);
             const token = await ensureFirebaseAuthToken();
             const authQ = token ? `?auth=${encodeURIComponent(token)}` : '';
-            const wpTargetUrl = (endpoint.endsWith('.json') ? endpoint : `${base}/cy4k/wallpapers.json`) + authQ;
-            const res = await fetch(wpTargetUrl, {
+            const res = await fetch(`${base}/cy4k/screens.json${authQ}`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(payload)
             });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             startCloudRealtimeSync();
-            document.getElementById('globalSyncStatus').textContent = 'Cloud Live (All Synced)';
-            showToast('Connected Cloud DB & published BOTH screens + Live Group Chats!');
+            document.getElementById('globalSyncStatus').textContent = 'Cloud Live (All 3 Screens Synced)';
+            showToast('Connected Cloud DB & published all 3 screens!');
           } catch (_) {
             showToast('Could not reach Firebase endpoint — check URL & RTDB rules');
           }
@@ -5817,14 +5731,9 @@
         if (broadcast) {
           broadcast.onmessage = (ev) => {
             if (!ev.data) return;
-            if (ev.data.type === 'WALLPAPERS_DUAL_UPDATE' && ev.data.wallpapers) {
-              if (ev.data.wallpapers.timerOff) state.wallpapers.timerOff = ev.data.wallpapers.timerOff;
-              if (ev.data.wallpapers.timerOn) state.wallpapers.timerOn = ev.data.wallpapers.timerOn;
-              syncWallpaperToTimerState();
-              renderDevSlotUI();
-            } else if (ev.data.type === 'WALLPAPER_UPDATE' && ev.data.wallpaper) {
-              state.wallpapers.timerOff = ev.data.wallpaper;
-              syncWallpaperToTimerState();
+            if (ev.data.type === 'SCREENS_UPDATE' && ev.data.screens) {
+              ['screen1', 'screen2', 'screen3'].forEach((k) => { if (ev.data.screens[k]) state.screens[k] = ev.data.screens[k]; });
+              applyScreenVisual(state.activeScreenKey);
             } else if (ev.data.type === 'GROUP_CHAT' && ev.data.msg) {
               const grp = state.groups.find(g => g.id === ev.data.groupId);
               if (grp && !grp.chats.some(c => c.id === ev.data.msg.id)) {
@@ -5933,10 +5842,7 @@
         $s('shStatTotal').textContent = sh.strikes;
         $s('shStatMin').textContent = Math.round((state.user.todaySeconds || 0) / 60);
         renderSums();
-        $s('shHubTime').textContent = mmss(left);
-        $s('shHubState').textContent = t.running ? (t.targetSec > 0 ? 'Focus session running' : 'Stopwatch running') : (t.elapsedSec > 0 ? 'Paused' : 'Ready to focus');
-        $s('shHubLock').textContent = locked ? '🔒 Unlocks automatically at 00:00' : sh.strict ? '🔓 Strict armed' : 'Strict off';
-        $s('shHubToggle').textContent = t.running ? 'Pause' : 'Start';
+        // Main #timerCore is now live in the center of Screen 2
       }
       function renderExam() {
         const e = sh.exam, box = $s('shRing'); box.replaceChildren();
@@ -5961,18 +5867,7 @@
       }
       // Optional: paste your restricted YouTube Data API v3 key here for GitHub Pages deployment
       const DEFAULT_YT_API_KEY = '';
-      const YT_SHELF = [
-        ['Khan Academy', 'UC4a-Gbdw7vOaccHmFo40b9g'],
-        ['MIT OpenCourseWare', 'UCEBb1b_L6zDS3xTUrIALZOw'],
-        ['CrashCourse', 'UCX6b17PVsYBQ0ip5gyeme-Q'],
-        ['3Blue1Brown', 'UCYO_jab_esuFRV4b17AJtAw'],
-        ['TED-Ed', 'UCsooa4yRKGN_zEE8iknghZA'],
-        ['Veritasium', 'UCHnyfMqiRRG1u-2MsSQLbXA'],
-        ['Organic Chemistry Tutor', 'UCEWpbFLzoYGPfuWUMFPSaoA'],
-        ['Physics Wallah', 'UCiGyWN6DEbnj2alu7iapuKQ'],
-        ['NPTEL-NOC IITM', 'UCzL_0nVh8es7F726B5rB-rA'],
-        ['Gate Smashers', 'UCJihyK0A38SZ6SdJirEdIOw']
-      ];
+      const YT_STOP_WORDS = new Set(['the','and','for','with','from','that','this','what','how','why','into','your','full','course','lecture','video','tutorial','part','episode','class','chapter','intro','introduction','complete','2024','2025','2026']);
       const YT_CURATED_CATALOG = [
         { k: 'video', id: 'fNk_zzaMoSs', title: 'Vectors, what even are they? | Essence of linear algebra', channel: '3Blue1Brown', dur: '9:52', tags: 'math linear algebra vectors calculus engineering' },
         { k: 'video', id: 'WUvTyaaNkzM', title: 'The essence of calculus, Chapter 1', channel: '3Blue1Brown', dur: '17:04', tags: 'math calculus derivatives integrals' },
@@ -6003,10 +5898,213 @@
         tab: 'results',
         currentMeta: null
       };
-      const ytNorm = (x) => String(x).toLowerCase().replace(/[^a-z0-9]/g, '');
-      function ytTrusted(name) {
-        const n = ytNorm(name);
-        return YT_SHELF.map((c) => c[0]).concat(sh.trust).some((t) => { const x = ytNorm(t); return x === n || (x.length > 5 && n.includes(x)); });
+      ytState.oauthToken = '';
+      ytState.googleFeed = [];
+      function getYtProfileDb() {
+        if (!sh.ytProfile || typeof sh.ytProfile !== 'object') {
+          sh.ytProfile = { searches: [], topics: {}, channels: {}, updatedAt: 0 };
+        }
+        if (!Array.isArray(sh.ytProfile.searches)) sh.ytProfile.searches = [];
+        if (!sh.ytProfile.topics || typeof sh.ytProfile.topics !== 'object') sh.ytProfile.topics = {};
+        if (!sh.ytProfile.channels || typeof sh.ytProfile.channels !== 'object') sh.ytProfile.channels = {};
+        return sh.ytProfile;
+      }
+      function extractTopicTokens(text) {
+        return String(text || '').toLowerCase().replace(/[^a-z0-9\s+#]/g, ' ').split(/\s+/).filter((w) => w.length >= 3 && !YT_STOP_WORDS.has(w));
+      }
+      async function syncYtProfileToCloud() {
+        const uid = cloudSync.authUid || state.user.id;
+        if (!getCloudBaseUrl() || !uid) return;
+        const prof = getYtProfileDb();
+        await cloudRequest(`cy4k/users/${encodeURIComponent(uid)}/ytProfile`, 'PUT', {
+          searches: prof.searches.slice(0, 30),
+          topics: prof.topics,
+          channels: prof.channels,
+          history: (Array.isArray(sh.ytHistory) ? sh.ytHistory : []).slice(0, 20),
+          updatedAt: Date.now()
+        });
+        const lbl = $s('ytProfileSyncLabel');
+        if (lbl) lbl.textContent = 'Synced to Personal DB';
+      }
+      async function loadYtProfileFromCloud() {
+        const uid = cloudSync.authUid || state.user.id;
+        if (!getCloudBaseUrl() || !uid) return;
+        const remote = await cloudRequest(`cy4k/users/${encodeURIComponent(uid)}/ytProfile`);
+        if (!remote || typeof remote !== 'object') return;
+        const prof = getYtProfileDb();
+        if (Array.isArray(remote.searches)) {
+          const seen = new Set(prof.searches.map((s) => s.q.toLowerCase()));
+          remote.searches.forEach((s) => {
+            if (s && s.q && !seen.has(String(s.q).toLowerCase())) {
+              prof.searches.push({ q: String(s.q).slice(0, 80), count: Number(s.count) || 1, at: Number(s.at) || Date.now() });
+            }
+          });
+          prof.searches = prof.searches.slice(0, 30);
+        }
+        if (remote.topics && typeof remote.topics === 'object') {
+          Object.entries(remote.topics).forEach(([k, v]) => { prof.topics[k] = Math.max(Number(prof.topics[k]) || 0, Number(v) || 0); });
+        }
+        if (remote.channels && typeof remote.channels === 'object') {
+          Object.entries(remote.channels).forEach(([k, v]) => { prof.channels[k] = Math.max(Number(prof.channels[k]) || 0, Number(v) || 0); });
+        }
+        if (Array.isArray(remote.history) && (!Array.isArray(sh.ytHistory) || !sh.ytHistory.length)) {
+          sh.ytHistory = remote.history.slice(0, 20);
+        }
+        saveSh();
+        renderPersonalTopics();
+        renderYtQueueAndHistory();
+        if (!ytState.query) loadPersonalizedFeed(false);
+      }
+      function recordYtSearch(query) {
+        const q = String(query || '').trim().slice(0, 80);
+        if (!q) return;
+        const prof = getYtProfileDb();
+        const existing = prof.searches.find((s) => s.q.toLowerCase() === q.toLowerCase());
+        if (existing) { existing.count = (existing.count || 1) + 1; existing.at = Date.now(); }
+        else prof.searches.unshift({ q, count: 1, at: Date.now() });
+        prof.searches.sort((a, b) => (b.at || 0) - (a.at || 0));
+        prof.searches = prof.searches.slice(0, 30);
+        extractTopicTokens(q).forEach((tok) => { prof.topics[tok] = (prof.topics[tok] || 0) + 3; });
+        prof.updatedAt = Date.now();
+        saveSh();
+        renderPersonalTopics();
+        syncYtProfileToCloud().catch(() => {});
+      }
+      function recordYtWatchAffinity(item) {
+        if (!item) return;
+        const prof = getYtProfileDb();
+        extractTopicTokens(item.title || '').forEach((tok) => { prof.topics[tok] = (prof.topics[tok] || 0) + 2; });
+        if (item.channel && item.channel !== 'YouTube') {
+          prof.channels[item.channel] = (prof.channels[item.channel] || 0) + 2;
+        }
+        prof.updatedAt = Date.now();
+        saveSh();
+        renderPersonalTopics();
+        syncYtProfileToCloud().catch(() => {});
+      }
+      function getTopPersonalQueries() {
+        const prof = getYtProfileDb();
+        const recent = prof.searches.slice(0, 4).map((s) => s.q);
+        const topTopics = Object.entries(prof.topics).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => k);
+        return [...new Set([...recent, ...topTopics])].slice(0, 8);
+      }
+      function renderPersonalTopics() {
+        const box = $s('ytPersonalTopics');
+        if (!box) return;
+        box.replaceChildren();
+        const topics = getTopPersonalQueries();
+        if (!topics.length) {
+          box.appendChild(mk('span', 'text-[10.5px] text-zinc-400', 'Search or watch any lecture to build your personalized recommendation profile — or click "Sync YouTube" above.'));
+          return;
+        }
+        topics.forEach((t) => {
+          const b = mk('button', 'yt-chip', t);
+          b.onclick = () => {
+            $s('shYtUrl').value = t;
+            $s('ytSearchClearBtn').classList.remove('hidden');
+            setYtTab('results');
+            searchYouTubeLectures(t);
+          };
+          box.appendChild(b);
+        });
+      }
+      async function connectGoogleYouTubeAccount() {
+        const inIframe = (() => { try { return window.self !== window.top; } catch (_) { return true; } })();
+        if (window.location.protocol !== 'https:' || inIframe || !window.location.hostname) {
+          showToast('Google YouTube Sync activates on your live https:// site (e.g. GitHub Pages)');
+          return;
+        }
+        const sdk = await initFirebaseWebAuthSdk();
+        if (!sdk) { showToast('Could not load Google Auth — check internet connection'); return; }
+        const provider = new sdk.mod.GoogleAuthProvider();
+        provider.addScope('https://www.googleapis.com/auth/youtube.readonly');
+        provider.setCustomParameters({ prompt: 'consent' });
+        try {
+          const res = await sdk.mod.signInWithPopup(sdk.auth, provider);
+          const cred = sdk.mod.GoogleAuthProvider.credentialFromResult(res);
+          if (cred && cred.accessToken) {
+            ytState.oauthToken = cred.accessToken;
+            $s('ytConnectGoogleBtn').textContent = '✓ YouTube Synced';
+            showToast('YouTube account connected! Loading your Likes & Subscriptions...');
+            await fetchGoogleYouTubePersonalFeed();
+          }
+        } catch (err) {
+          showToast('Could not connect YouTube account — ensure Google Sign-In & YouTube Data API v3 are enabled in Firebase/Google Cloud.');
+        }
+      }
+      async function fetchGoogleYouTubePersonalFeed() {
+        if (!ytState.oauthToken) return;
+        const headers = { Authorization: 'Bearer ' + ytState.oauthToken };
+        const items = [];
+        try {
+          const likeRes = await fetch('https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&myRating=like&maxResults=12', { headers });
+          if (likeRes.ok) {
+            const lj = await likeRes.json();
+            (lj.items || []).forEach((v) => {
+              const sec = v.contentDetails ? parseIsoDuration(v.contentDetails.duration) : 0;
+              const title = decodeEntities((v.snippet && v.snippet.title) || 'Video');
+              if ((sec > 0 && sec <= 61) || /#shorts?/i.test(title)) return;
+              items.push({
+                k: 'video',
+                id: v.id,
+                title,
+                channel: decodeEntities((v.snippet && v.snippet.channelTitle) || 'YouTube'),
+                dur: sec > 0 ? fmtSec(sec) : '',
+                views: v.statistics ? fmtViews(v.statistics.viewCount) : '',
+                thumb: (v.snippet && v.snippet.thumbnails && (v.snippet.thumbnails.medium || v.snippet.thumbnails.default) && (v.snippet.thumbnails.medium || v.snippet.thumbnails.default).url) || ''
+              });
+            });
+          }
+          const subRes = await fetch('https://www.googleapis.com/youtube/v3/subscriptions?part=snippet&mine=true&maxResults=15', { headers });
+          if (subRes.ok) {
+            const sj = await subRes.json();
+            const prof = getYtProfileDb();
+            (sj.items || []).forEach((s) => {
+              const ch = s.snippet && s.snippet.title;
+              if (ch) prof.channels[ch] = (prof.channels[ch] || 0) + 4;
+            });
+            saveSh();
+            renderPersonalTopics();
+          }
+        } catch (_) {}
+        ytState.googleFeed = items;
+        if (items.length) {
+          ytState.results = items;
+          ytState.nextPageToken = '';
+          $s('ytResultsStatus').textContent = `Personalized from your Google YouTube account (${items.length} non-Short videos).`;
+          renderYtResults();
+        }
+      }
+      async function loadPersonalizedFeed(forceApi = false) {
+        const status = $s('ytResultsStatus');
+        if (ytState.googleFeed.length && !forceApi) {
+          ytState.results = ytState.googleFeed;
+          ytState.nextPageToken = '';
+          status.textContent = `Personalize suggestion — synced from your Google YouTube account & watch history (${ytState.googleFeed.length} videos).`;
+          renderYtResults();
+          return;
+        }
+        const prof = getYtProfileDb();
+        const topTopics = Object.entries(prof.topics).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k);
+        const recentSearch = prof.searches[0] && prof.searches[0].q;
+        const seedQuery = recentSearch || topTopics.join(' ');
+        if (seedQuery && getYtApiKey()) {
+          await searchYouTubeLectures(seedQuery, '', true);
+          return;
+        }
+        const scored = YT_CURATED_CATALOG.map((item) => {
+          const hay = (item.title + ' ' + item.channel + ' ' + item.tags).toLowerCase();
+          let score = 0;
+          Object.entries(prof.topics).forEach(([tok, w]) => { if (hay.includes(tok)) score += w; });
+          if (prof.channels[item.channel]) score += prof.channels[item.channel] * 2;
+          return { item, score };
+        }).sort((a, b) => b.score - a.score).map((x) => x.item);
+        ytState.results = scored;
+        ytState.nextPageToken = '';
+        status.textContent = seedQuery
+          ? `Personalize suggestion — ranked by your search & watch history ("${seedQuery}").`
+          : 'Personalize suggestion — search or watch any video to tailor suggestions to your history.';
+        renderYtResults();
       }
       function getYtApiKey() {
         return (ytState.apiKey || DEFAULT_YT_API_KEY || '').trim();
@@ -6089,6 +6187,7 @@
         sh.ytHistory.unshift({ k: item.k, id: item.id, title: item.title || 'Lecture', channel: item.channel || 'YouTube', dur: item.dur || '', thumb: item.thumb || '' });
         sh.ytHistory = sh.ytHistory.slice(0, 20);
         saveSh();
+        recordYtWatchAffinity(item);
         renderYtQueueAndHistory();
       }
       function setYt(k, id, meta = null) {
@@ -6122,23 +6221,12 @@
         }
       }
       function renderShelf() {
-        const g = $s('shYtShelf'); g.replaceChildren();
-        YT_SHELF.forEach(([n, cid]) => {
-          const id = 'UULF' + cid.slice(2), on = !!(sh.yt && sh.yt.id === id);
-          const b = mk('button', 'btn-pop glass-pill rounded-full px-2.5 py-1 text-[10.5px] font-semibold' + (on ? ' !border-cyan-400/60 text-cyan-200' : ''), n);
-          b.onclick = () => setYt('list', id, { k: 'list', id, title: n + ' — Long-Form Uploads (No Shorts)', channel: n, dur: 'Channel' });
-          g.appendChild(b);
-        });
-        const t = $s('shYtTrusted'); t.replaceChildren();
-        sh.trust.forEach((n) => {
-          const ch = mk('span', 'inline-flex items-center gap-1 glass-pill rounded-full pl-2.5 pr-1 py-0.5 text-[10px]');
-          const x = mk('button', 'btn-pop w-4 h-4 rounded-full bg-white/10 text-zinc-300 text-[10px] leading-none', '×');
-          x.onclick = () => { if (!canEdit()) return; sh.trust = sh.trust.filter((y) => y !== n); saveSh(); renderShelf(); };
-          ch.append(mk('span', '', '✓ ' + n), x); t.appendChild(ch);
-        });
+        renderPersonalTopics();
         const eduBtn = $s('shYtEdu');
-        eduBtn.textContent = sh.ytEdu ? 'Educational only: ON' : 'Educational only: off';
-        eduBtn.classList.toggle('active', !!sh.ytEdu);
+        if (eduBtn) {
+          eduBtn.textContent = sh.ytEdu ? 'Education Only: ON' : 'Education Only: off';
+          eduBtn.classList.toggle('active', !!sh.ytEdu);
+        }
         const badge = $s('ytApiBadge');
         if (badge) {
           const hasKey = !!getYtApiKey();
@@ -6331,16 +6419,16 @@
         saveSh();
         renderYtNotes();
       }
-      async function searchYouTubeLectures(query, pageToken = '') {
+      async function searchYouTubeLectures(query, pageToken = '', isAutoForYou = false) {
         const q = String(query || '').trim();
-        ytState.query = q;
+        if (!isAutoForYou) ytState.query = q;
         const status = $s('ytResultsStatus');
         if (!q) {
-          ytState.results = [];
-          ytState.nextPageToken = '';
-          renderYtResults();
+          ytState.query = '';
+          loadPersonalizedFeed(false);
           return;
         }
+        if (!pageToken && !isAutoForYou) recordYtSearch(q);
         const apiKey = getYtApiKey();
         if (!apiKey) {
           const ql = q.toLowerCase();
@@ -6418,7 +6506,9 @@
           ytState.results = pageToken ? ytState.results.concat(cleaned) : cleaned;
           ytState.nextPageToken = sJson.nextPageToken || '';
           if (!pageToken) ytState.cache.set(cacheKey, { items: cleaned, nextPageToken: ytState.nextPageToken });
-          status.textContent = `Showing ${ytState.results.length} distraction-free lectures for "${q}" (Shorts blocked)`;
+          status.textContent = isAutoForYou
+            ? `Personalize suggestion — based on your search & watch history ("${q}", Shorts blocked)`
+            : `Showing ${ytState.results.length} distraction-free videos for "${q}" (Shorts blocked)`;
           renderYtResults();
         } catch (_) {
           status.textContent = 'Could not reach YouTube Data API. Check your internet connection or API key.';
@@ -6468,7 +6558,7 @@
       let lastStrike = 0;
       function showPause() {
         if ($s('shPause')) return;
-        const o = mk('div', 'fixed inset-0 z-[90] flex items-center justify-center bg-black/80 backdrop-blur-md p-4'); o.id = 'shPause';
+        const o = mk('div', 'fixed inset-0 z-[90] flex items-center justify-center bg-black/80  p-4'); o.id = 'shPause';
         const c = mk('div', 'glass-panel panel-pop rounded-3xl p-8 max-w-sm text-center');
         const b = mk('button', 'btn-pop sh-btn', 'Back to focus'); b.onclick = () => o.remove();
         c.append(mk('div', 'text-2xl font-extrabold mb-2', 'Why are you leaving?'), mk('div', 'text-sm text-zinc-300 mb-5', 'Stay locked in. Strike ' + sh.strikesToday + ' today.'), b);
@@ -6486,16 +6576,91 @@
         if (typeof sh.yt === 'string') sh.yt = /^[\w-]{11}$/.test(sh.yt) ? { k: 'video', id: sh.yt } : null;
         if (!sh.yt || !(sh.yt.k === 'video' || sh.yt.k === 'list') || !/^[\w-]{10,64}$/.test(String(sh.yt.id))) sh.yt = null;
         sh.trust = (Array.isArray(sh.trust) ? sh.trust : []).map((x) => String(x).slice(0, 80)).filter(Boolean).slice(0, 50);
-        const sc = $s('shScroller'), p2 = $s('shPage2');
-        const toP2 = () => p2.scrollIntoView({ behavior: 'smooth' });
-        const toP1 = () => sc.scrollTo({ top: 0, behavior: 'smooth' });
-        const toP3 = () => $s('shPage3').scrollIntoView({ behavior: 'smooth' });
+        const sc = $s('shScroller'), p2 = $s('shPage2'), p3 = $s('shPage3');
+        let scRaf = null, lastPageJumpAt = 0, currentPageIdx = 0;
+        const pageTops = () => [0, p2.offsetTop, p3.offsetTop];
+        const detectPageIdx = () => {
+          const tops = pageTops(), cur = sc.scrollTop;
+          let best = 0, bestD = Infinity;
+          tops.forEach((y, i) => { const d = Math.abs(cur - y); if (d < bestD) { bestD = d; best = i; } });
+          return best;
+        };
+        const goToPage = (idx) => {
+          const clamped = Math.max(0, Math.min(2, idx));
+          currentPageIdx = clamped;
+          lastPageJumpAt = Date.now();
+          switchActiveScreen(['screen1', 'screen2', 'screen3'][clamped]);
+          if (scRaf) { cancelAnimationFrame(scRaf); scRaf = null; }
+          const startY = sc.scrollTop;
+          const targetY = pageTops()[clamped];
+          const dist = targetY - startY;
+          if (Math.abs(dist) < 1) { sc.scrollTop = targetY; return; }
+          scIsScrolling = true;
+          const dur = 420;
+          const t0 = performance.now();
+          const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
+          const tick = (now) => {
+            const k = Math.min(1, (now - t0) / dur);
+            sc.scrollTop = startY + dist * easeOutCubic(k);
+            if (k < 1) scRaf = requestAnimationFrame(tick);
+            else { sc.scrollTop = targetY; scRaf = null; scIsScrolling = false; }
+          };
+          scRaf = requestAnimationFrame(tick);
+        };
+        const toP1 = () => goToPage(0);
+        const toP2 = () => goToPage(1);
+        const toP3 = () => goToPage(2);
         $s('shPill').onclick = toP2; $s('shBack').onclick = toP1; $s('shBack3').onclick = toP2;
-        sc.addEventListener('scroll', () => { const p = Math.min(1, sc.scrollTop / window.innerHeight); document.body.style.setProperty('--sh-p', p.toFixed(3)); document.body.classList.toggle('on-p2', p > 0.5); }, { passive: true });
-        document.addEventListener('wheel', (e) => { if (sc.scrollTop < 4 && e.deltaY > 40 && !e.target.closest('.glass-panel')) toP2(); }, { passive: true });
-        let ty = null;
-        document.addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; }, { passive: true });
-        document.addEventListener('touchend', (e) => { if (ty != null && sc.scrollTop < 4 && ty - e.changedTouches[0].clientY > 90 && !e.target.closest('.glass-panel')) toP2(); ty = null; }, { passive: true });
+        sc.addEventListener('scroll', () => {
+          const p = Math.min(1, sc.scrollTop / Math.max(1, window.innerHeight));
+          document.body.style.setProperty('--sh-p', p.toFixed(3));
+          document.body.classList.toggle('on-p2', p > 0.5);
+          if (!scRaf) {
+            const idx = detectPageIdx();
+            if (idx !== currentPageIdx) {
+              currentPageIdx = idx;
+              switchActiveScreen(['screen1', 'screen2', 'screen3'][idx]);
+            }
+          }
+        }, { passive: true });
+        // 1-bit scroll auto-glides smoothly to the next (down) or previous (up) full page
+        const canInnerScroll = (el, dy) => {
+          while (el && el !== document.body && el !== sc) {
+            const st = window.getComputedStyle(el);
+            const oy = st.overflowY;
+            if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 2) {
+              if (dy > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 2) return true;
+              if (dy < 0 && el.scrollTop > 2) return true;
+            }
+            el = el.parentElement;
+          }
+          return false;
+        };
+        window.addEventListener('wheel', (e) => {
+          if (Math.abs(e.deltaY) < 4 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+          const openModal = e.target && e.target.closest('#settingsModal,#profileModal,#datasetModal,#joinNameModal,#cameraRequiredModal,#leaderboardPanel,#chatPanel,#groupHubPanel,#cameraPopover,#musicPopover');
+          if (openModal) return;
+          if (e.target && canInnerScroll(e.target, e.deltaY)) return;
+          e.preventDefault();
+          if (Date.now() - lastPageJumpAt < 580) return;
+          const cur = scRaf ? currentPageIdx : detectPageIdx();
+          const next = e.deltaY > 0 ? Math.min(2, cur + 1) : Math.max(0, cur - 1);
+          if (next !== cur) goToPage(next);
+        }, { passive: false });
+        let ty = null, touchTarget = null;
+        document.addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; touchTarget = e.target; }, { passive: true });
+        document.addEventListener('touchend', (e) => {
+          if (ty == null) return;
+          const dy = ty - e.changedTouches[0].clientY;
+          const tgt = touchTarget;
+          ty = null; touchTarget = null;
+          if (Math.abs(dy) < 35) return;
+          if (tgt && tgt.closest('#settingsModal,#profileModal,#datasetModal,#joinNameModal,#cameraRequiredModal,#leaderboardPanel,#chatPanel,#groupHubPanel,#cameraPopover,#musicPopover')) return;
+          if (tgt && canInnerScroll(tgt, dy)) return;
+          const cur = detectPageIdx();
+          const next = dy > 0 ? Math.min(2, cur + 1) : Math.max(0, cur - 1);
+          if (next !== cur) goToPage(next);
+        }, { passive: true });
         document.addEventListener('keydown', (e) => { if (document.body.classList.contains('on-p2') && e.code === 'Space') e.stopImmediatePropagation(); }, true);
         document.addEventListener('visibilitychange', () => { if (document.hidden) strike(); });
         window.addEventListener('blur', strike);
@@ -6519,19 +6684,16 @@
         const ytApiIn = $s('ytApiKeyInput');
         if (ytApiIn) ytApiIn.value = ytState.apiKey;
         $s('shToYtBtn').onclick = toP3;
-        $s('ytToTopBtn').onclick = toP1;
         $s('ytTimerToggle3').onclick = () => { if (state.timer.running) pauseTimer(false); else startTimer(); };
         $s('ytTheaterBtn').onclick = () => {
           ytState.theater = !ytState.theater;
           $s('shYtMain').classList.toggle('yt-theater', ytState.theater);
           $s('ytTheaterBtn').textContent = ytState.theater ? 'Exit Theater' : 'Theater';
         };
-        $s('ytApiSetupBtn').onclick = () => { $s('ytApiDrawer').classList.toggle('hidden'); };
         $s('ytApiKeySave').onclick = () => {
           ytState.apiKey = $s('ytApiKeyInput').value.trim();
           safeStore.set('sp_yt_api_key', ytState.apiKey);
           ytState.cache.clear();
-          $s('ytApiDrawer').classList.add('hidden');
           renderShelf();
           renderYtResults();
           showToast(ytState.apiKey ? 'YouTube Data API v3 key saved! Search anything now.' : 'API key cleared.');
@@ -6545,17 +6707,28 @@
           renderYtResults();
           showToast('API key removed (Curated Mode active)');
         };
+        $s('ytConnectGoogleBtn').onclick = () => { connectGoogleYouTubeAccount(); };
+        $s('ytRefreshForYouBtn').onclick = () => { ytState.query = ''; $s('shYtUrl').value = ''; $s('ytSearchClearBtn').classList.add('hidden'); loadPersonalizedFeed(true); };
+        $s('ytClearPersonalDbBtn').onclick = () => {
+          sh.ytProfile = { searches: [], topics: {}, channels: {}, updatedAt: Date.now() };
+          sh.ytHistory = [];
+          ytState.googleFeed = [];
+          saveSh();
+          renderPersonalTopics();
+          renderYtQueueAndHistory();
+          loadPersonalizedFeed(false);
+          syncYtProfileToCloud().catch(() => {});
+          showToast('Personalized search & watch history cleared');
+        };
+        const clearBtn = $s('ytSearchClearBtn');
+        $s('shYtUrl').addEventListener('input', (e) => { clearBtn.classList.toggle('hidden', !e.target.value.trim()); });
+        clearBtn.onclick = () => { $s('shYtUrl').value = ''; clearBtn.classList.add('hidden'); ytState.query = ''; loadPersonalizedFeed(false); $s('shYtUrl').focus(); };
         const handleYtSearchOrLoad = async () => {
           const val = $s('shYtUrl').value.trim();
-          if (!val) { searchYouTubeLectures(''); return; }
+          if (!val) { loadPersonalizedFeed(false); return; }
           const r = parseYt(val);
           if (r && r.err) { showToast(r.err); return; }
           if (r) {
-            if (sh.ytEdu) {
-              const au = await ytAuthor(r.url);
-              if (!au) { showToast('Could not verify the channel. Check the link and your connection.'); return; }
-              if (!ytTrusted(au)) { showToast('"' + au + '" is not a trusted study channel. Use Trust channel first.'); return; }
-            }
             setYt(r.k, r.id);
           } else {
             if (ytState.theater) {
@@ -6569,24 +6742,6 @@
         };
         $s('shYtLoad').onclick = handleYtSearchOrLoad;
         $s('shYtUrl').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleYtSearchOrLoad(); });
-        $s('shYtTrust').onclick = async () => {
-          if (!canEdit()) return;
-          const raw = $s('shYtUrl').value.trim();
-          const r = parseYt(raw);
-          let au = '';
-          if (r && r.err) { showToast(r.err); return; }
-          if (r) {
-            au = await ytAuthor(r.url);
-          } else if (ytState.currentMeta && ytState.currentMeta.channel && ytState.currentMeta.channel !== 'YouTube') {
-            au = ytState.currentMeta.channel;
-          } else {
-            showToast('Play a lecture or paste a YouTube link first to trust its channel.');
-            return;
-          }
-          if (!au) { showToast('Could not read that channel. Check the link and your connection.'); return; }
-          if (!ytTrusted(au)) { sh.trust.push(au.slice(0, 80)); sh.trust = sh.trust.slice(-50); saveSh(); renderShelf(); }
-          showToast('Trusted channel: ' + au);
-        };
         $s('shYtEdu').onclick = () => {
           if (!canEdit()) return;
           sh.ytEdu = !sh.ytEdu;
@@ -6644,14 +6799,17 @@
           const body = notes.slice().reverse().map((n) => `[${fmtSec(n.sec)}] ${n.text}`).join('\n');
           downloadText('studypeak-lecture-notes.txt', header + body + '\n');
         };
-        renderYtResults();
+        sh.ytEdu = false;
+        renderShelf();
+        loadPersonalizedFeed(false);
         renderYtQueueAndHistory();
         renderYtNotes();
         updateYtNowPlayingUI();
+        setTimeout(() => { loadYtProfileFromCloud().catch(() => {}); }, 1200);
         $s('shWin').onclick = () => hostsScript('win'); $s('shMac').onclick = () => hostsScript('mac');
         const nt = $s('shNotes'); nt.value = sh.notes || ''; let nTimer = null;
         nt.addEventListener('input', () => { clearTimeout(nTimer); nTimer = setTimeout(() => { sh.notes = nt.value.slice(0, 5000); saveSh(); }, 400); });
-        ['pomo25', 'deep50'].forEach((m, i) => { $s(i ? 'shPomo50' : 'shPomo25').onclick = () => { const b = document.querySelector('[data-timer-mode="' + m + '"]'); if (!canEdit()) return; if (b) b.click(); setTimeout(renderMini, 60); }; });
+
         const stage = $s('shStage'), nodes = [...document.querySelectorAll('.sh-node')], panels = [...document.querySelectorAll('.sh-panel')];
         let openKey = '';
         const setOpen = (key) => {
@@ -6664,9 +6822,9 @@
         panels.forEach((q) => { q.querySelector('.sh-x').onclick = () => setOpen(''); });
         stage.addEventListener('click', (e) => { if (openKey && !e.target.closest('.sh-panel,.sh-node')) setOpen(''); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('on-p2')) { e.stopImmediatePropagation(); if (openKey) setOpen(''); else if (sc.scrollTop > window.innerHeight * 1.5) toP2(); else toP1(); } }, true);
-        $s('shHubToggle').onclick = () => { if (state.timer.running) pauseTimer(false); else startTimer(); };
+
         renderShields(); renderChips(); renderStrict(); renderExam(); renderYt(); renderMini();
-        setInterval(renderMini, 1000);
+        setInterval(() => { if (state.timer.running && !document.hidden) renderMini(); }, 1000);
       }
       initShield();
 
@@ -6678,14 +6836,14 @@
       if (window.visualViewport) {
         window.visualViewport.addEventListener('resize', resizeWallpaper);
       }
-      ['bgVideo', 'bgVideoB', 'bgImage'].forEach(id => {
+      ['bgVideo', 'bgImage'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
           el.addEventListener('error', () => {
-            if (state.wallpaper.type !== 'canvas') {
-              const fallbackPreset = activeSlotKey === 'timerOn' ? 'cosmos' : 'aurora';
-              state.wallpapers[activeSlotKey] = { type: 'canvas', preset: fallbackPreset, url: '' };
-              applyWallpaper(state.wallpapers[activeSlotKey], false, false, activeSlotKey);
+            const key = state.activeScreenKey || 'screen1';
+            if (state.screens[key] && state.screens[key].type === 'video') {
+              state.screens[key].type = 'canvas';
+              applyScreenVisual(key);
             }
           });
         }
@@ -6693,13 +6851,10 @@
       initGroups();
       resizeWallpaper();
       bindEvents();
+      applyLayoutTransparency(state.settings.layoutTransparency);
       updateProfileUI();
       updateGroupHeaderUI();
-      applyWallpaper(state.wallpapers.timerOff, false, false, 'timerOff');
-      if (state.wallpapers.timerOn && state.wallpapers.timerOn.type === 'video' && state.wallpapers.timerOn.url) {
-        const onDeck = getDeckForSlot('timerOn');
-        if (onDeck) { onDeck.src = state.wallpapers.timerOn.url; onDeck.dataset.assignedUrl = state.wallpapers.timerOn.url; restoreVideoTimestamp('timerOn', onDeck); }
-      }
+      applyScreenVisual('screen1');
       switchViewMode('solo');
       renderDatasetTables();
       renderMusicUI();
