@@ -2,10 +2,10 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Caught You In 4k — Focus &amp; Group Study Arena</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.0.7/dist/blazeface.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -22,12 +22,22 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
+      height: 100dvh;
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
       overflow: hidden;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: #05070d;
+      background: radial-gradient(circle at 28% 22%, #0d2b3e 0%, #081226 55%, #05070d 100%);
       color: #f4f4f5;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+    button, input, select, label {
+      touch-action: manipulation;
+    }
+    .safe-bottom {
+      bottom: max(0.75rem, env(safe-area-inset-bottom));
     }
     .font-mono {
       font-family: 'JetBrains Mono', monospace;
@@ -148,12 +158,12 @@
 </head>
 <body>
   <!-- ================= FULLSCREEN BACKGROUND VISUAL LAYER ================= -->
-  <div id="bgLayer" class="fixed inset-0 z-0 w-screen h-screen overflow-hidden bg-[#05070d]">
-    <canvas id="liveWallpaperCanvas" class="fixed inset-0 w-screen h-screen block"></canvas>
-    <video id="bgVideo" class="hidden fixed inset-0 w-screen h-screen object-cover" loop playsinline preload="auto"></video>
-    <video id="bgVideoB" class="hidden fixed inset-0 w-screen h-screen object-cover" loop playsinline preload="auto"></video>
-    <img id="bgImage" class="hidden fixed inset-0 w-screen h-screen object-cover" alt="Custom wallpaper" />
-    <canvas id="wpTransitionCanvas" class="hidden fixed inset-0 w-screen h-screen pointer-events-none z-[2]"></canvas>
+  <div id="bgLayer" class="fixed inset-0 z-0 w-full h-[100dvh] overflow-hidden" style="background: radial-gradient(circle at 28% 22%, #0d2b3e 0%, #081226 55%, #05070d 100%);">
+    <canvas id="liveWallpaperCanvas" class="fixed inset-0 w-full h-[100dvh] block"></canvas>
+    <video id="bgVideo" class="hidden fixed inset-0 w-full h-[100dvh] object-cover" loop muted playsinline webkit-playsinline="true" preload="auto"></video>
+    <video id="bgVideoB" class="hidden fixed inset-0 w-full h-[100dvh] object-cover" loop muted playsinline webkit-playsinline="true" preload="auto"></video>
+    <img id="bgImage" class="hidden fixed inset-0 w-full h-[100dvh] object-cover" alt="Custom wallpaper" />
+    <canvas id="wpTransitionCanvas" class="hidden fixed inset-0 w-full h-[100dvh] pointer-events-none z-[2]"></canvas>
   </div>
 
   <!-- Autoplay audio unlock banner (only shown if browser blocks initial unmuted video audio) -->
@@ -166,7 +176,7 @@
   <header class="fixed top-3 left-3 z-30 flex items-center gap-2 flex-wrap max-w-[calc(100vw-160px)]">
     <div class="glass-pill rounded-full px-3 py-1.5 flex items-center gap-2">
       <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]"></span>
-      <span class="text-xs sm:text-sm font-extrabold tracking-tight text-white">Caught You In 4k</span>
+      <span class="hidden sm:inline text-xs sm:text-sm font-extrabold tracking-tight text-white">Caught You In 4k</span><span class="sm:hidden text-[11px] font-extrabold text-white">4K</span>
     </div>
 
     <!-- Distinct 2-Interface Switcher: Solo Focus vs Group Arena -->
@@ -273,9 +283,9 @@
   </main>
 
   <!-- ================= BOTTOM-LEFT CORNER: COMPACT CAMERA GUARD + CRYSTAL MUSIC STUDIO ================= -->
-  <div class="zen-hide fixed bottom-3 left-3 z-30 flex flex-col items-start gap-2">
+  <div class="zen-hide fixed safe-bottom left-3 z-30 flex flex-col items-start gap-2 max-w-[calc(100vw-24px)]">
     <!-- Expandable Camera Guard Popover -->
-    <div id="cameraPopover" class="hidden glass-panel panel-pop rounded-2xl p-3 w-[275px] flex flex-col gap-2.5">
+    <div id="cameraPopover" class="hidden glass-panel panel-pop rounded-2xl p-3 w-[275px] max-w-[calc(100vw-24px)] flex flex-col gap-2.5">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-1.5">
           <i data-lucide="video" class="w-4 h-4 text-cyan-400"></i>
@@ -286,7 +296,7 @@
 
       <!-- Simple Clean Camera Preview with Face-Lock Overlay -->
       <div id="camPreviewBox" class="relative w-full h-36 rounded-xl overflow-hidden bg-black/70 border border-white/15 flex items-center justify-center">
-        <video id="camVideo" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1] hidden"></video>
+        <video id="camVideo" autoplay playsinline webkit-playsinline="true" muted class="w-full h-full object-cover scale-x-[-1] hidden"></video>
         <canvas id="camOverlayCanvas" width="240" height="144" class="hidden pointer-events-none absolute inset-0 w-full h-full"></canvas>
         <canvas id="camAnalysisCanvas" width="128" height="96" class="hidden"></canvas>
         <div id="camPlaceholder" class="text-center px-3">
@@ -347,7 +357,7 @@
     </div>
 
     <!-- Expandable Crystal-Clear Music Studio Popover -->
-    <div id="musicPopover" class="hidden glass-panel panel-pop rounded-2xl p-3 w-[290px] flex flex-col gap-2.5">
+    <div id="musicPopover" class="hidden glass-panel panel-pop rounded-2xl p-3 w-[290px] max-w-[calc(100vw-24px)] flex flex-col gap-2.5">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-1.5">
           <i data-lucide="music" class="w-4 h-4 text-cyan-400"></i>
@@ -402,9 +412,9 @@
   </div>
 
   <!-- ================= BOTTOM-RIGHT CORNER: SOLO STATS OR GROUP ARENA DOCK ================= -->
-  <div class="zen-hide fixed bottom-3 right-3 z-30 flex flex-col items-end gap-2">
+  <div class="zen-hide fixed safe-bottom right-3 z-30 flex flex-col items-end gap-2 max-w-[calc(100vw-24px)]">
     <!-- GROUP ARENA: LEADERBOARD PANEL -->
-    <div id="leaderboardPanel" class="hidden glass-panel panel-pop rounded-2xl p-3.5 w-[320px] sm:w-[350px] max-h-[68vh] flex flex-col gap-2.5">
+    <div id="leaderboardPanel" class="hidden glass-panel panel-pop rounded-2xl p-3.5 w-[320px] sm:w-[350px] max-w-[calc(100vw-24px)] max-h-[68vh] flex flex-col gap-2.5">
       <div class="flex items-center justify-between">
         <div>
           <div class="flex items-center gap-1.5">
@@ -435,7 +445,7 @@
     </div>
 
     <!-- GROUP ARENA: CHATS PANEL (Strictly deactivated when Timer is ON) -->
-    <div id="chatPanel" class="hidden glass-panel panel-pop rounded-2xl p-3.5 w-[310px] sm:w-[340px] flex flex-col gap-2.5">
+    <div id="chatPanel" class="hidden glass-panel panel-pop rounded-2xl p-3.5 w-[310px] sm:w-[340px] max-w-[calc(100vw-24px)] flex flex-col gap-2.5">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-1.5 min-w-0">
           <i data-lucide="message-circle" class="w-4 h-4 text-cyan-400 shrink-0"></i>
@@ -461,7 +471,7 @@
     </div>
 
     <!-- GROUP ARENA: FIND / JOIN / CREATE GROUP PANEL -->
-    <div id="groupHubPanel" class="hidden glass-panel panel-pop rounded-2xl p-3.5 w-[320px] sm:w-[360px] flex flex-col gap-3">
+    <div id="groupHubPanel" class="hidden glass-panel panel-pop rounded-2xl p-3.5 w-[320px] sm:w-[360px] max-w-[calc(100vw-24px)] flex flex-col gap-3">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-1.5">
           <i data-lucide="compass" class="w-4 h-4 text-cyan-400"></i>
@@ -1419,9 +1429,13 @@
       }
 
       function resizeWallpaper() {
-        wpCanvas.width = window.innerWidth;
-        wpCanvas.height = window.innerHeight;
-        if (state.wallpaper.type === 'canvas') initWallpaperParticles();
+        const w = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 0);
+        const h = Math.max(320, window.innerHeight || document.documentElement.clientHeight || 0);
+        if (wpCanvas.width !== w || wpCanvas.height !== h) {
+          wpCanvas.width = w;
+          wpCanvas.height = h;
+          if (state.wallpaper.type === 'canvas') initWallpaperParticles();
+        }
       }
 
       function initWallpaperParticles() {
@@ -1445,6 +1459,7 @@
         wpRafId = requestAnimationFrame(animateWallpaper);
 
         wpTime += 0.008;
+        if (wpCanvas.width < 10 || wpCanvas.height < 10) resizeWallpaper();
         const w = wpCanvas.width;
         const h = wpCanvas.height;
         const p = state.wallpaper.preset;
@@ -1883,6 +1898,18 @@
               if (wantAudio) unlockBtn.classList.remove('hidden');
             });
           }
+          // Mobile/Safari safety net: if remote video stalls at readyState 0, show live animated canvas instead of black screen
+          const assignedCheck = wp.url;
+          setTimeout(() => {
+            if (state.wallpaper.type === 'video' && state.wallpaper.url === assignedCheck && nextVideo.readyState === 0) {
+              const fb = nextSlotKey === 'timerOn' ? 'cosmos' : 'aurora';
+              wpCanvas.classList.remove('hidden');
+              resizeWallpaper();
+              state.wallpaper = { type: 'canvas', preset: fb, url: '' };
+              initWallpaperParticles();
+              startWallpaperCanvasLoop();
+            }
+          }, 2600);
         } else {
           // Incoming is Photo or Canvas: save & smoothly fade out any playing video deck
           const vidOff = document.getElementById('bgVideo');
@@ -1902,6 +1929,7 @@
           });
 
           if (wp.type === 'canvas') {
+            resizeWallpaper();
             wpCanvas.classList.remove('hidden');
             initWallpaperParticles();
             startWallpaperCanvasLoop();
@@ -2062,10 +2090,19 @@
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
             throw new Error('Webcam API unavailable');
           }
-          const stream = await navigator.mediaDevices.getUserMedia({
-            video: { width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 60, min: 24 }, facingMode: 'user' },
-            audio: false
-          });
+          let stream = null;
+          const camConstraints = [
+            { video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 } }, audio: false },
+            { video: { facingMode: 'user' }, audio: false },
+            { video: true, audio: false }
+          ];
+          for (const c of camConstraints) {
+            try {
+              stream = await navigator.mediaDevices.getUserMedia(c);
+              if (stream) break;
+            } catch (_) {}
+          }
+          if (!stream) throw new Error('Camera permission or device unavailable');
           state.camera.stream = stream;
           state.camera.active = true;
           state.camera.inFrame = true;
@@ -3354,10 +3391,17 @@
             Object.entries(allGroups).forEach(([gid, gdata]) => mergeCloudGroupSnapshot(gid, gdata));
             renderGroupDirectory();
           }
+          const sanitizeWp = (w, fallbackPreset) => {
+            if (!w || !w.type) return { type: 'canvas', preset: fallbackPreset, url: '' };
+            if ((w.type === 'video' || w.type === 'image') && (!w.url || w.url.startsWith('blob:'))) {
+              return { type: 'canvas', preset: fallbackPreset, url: '' };
+            }
+            return w;
+          };
           const remoteWp = await cloudRequest('cy4k/wallpapers');
           if (remoteWp && (remoteWp.timerOff || remoteWp.timerOn)) {
-            if (remoteWp.timerOff) state.wallpapers.timerOff = remoteWp.timerOff;
-            if (remoteWp.timerOn) state.wallpapers.timerOn = remoteWp.timerOn;
+            if (remoteWp.timerOff) state.wallpapers.timerOff = sanitizeWp(remoteWp.timerOff, 'aurora');
+            if (remoteWp.timerOn) state.wallpapers.timerOn = sanitizeWp(remoteWp.timerOn, 'cosmos');
             syncWallpaperToTimerState(false);
             renderDevSlotUI();
           }
@@ -3868,6 +3912,7 @@
           ? '<i data-lucide="pause" class="w-3.5 h-3.5 fill-current"></i>'
           : '<i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>';
         if (window.lucide) window.lucide.createIcons();
+      window.addEventListener('load', () => { if (window.lucide) window.lucide.createIcons(); });
       }
 
       function renderWpPresets() {
@@ -4664,11 +4709,23 @@
           state.settings.syncEndpoint = endpoint;
           safeStore.set('cy4k_settings', state.settings);
 
+          const cleanForGlobal = (slot, fallbackPreset) => {
+            if (!slot || !slot.type) return { type: 'canvas', preset: fallbackPreset, url: '' };
+            if ((slot.type === 'video' || slot.type === 'image') && (!slot.url || slot.url.startsWith('blob:'))) {
+              return { type: 'canvas', preset: fallbackPreset, url: '' };
+            }
+            return slot;
+          };
+          const hadLocalBlob = [state.wallpapers.timerOff, state.wallpapers.timerOn]
+            .some(s => s && s.url && s.url.startsWith('blob:'));
           const payload = {
-            timerOff: state.wallpapers.timerOff,
-            timerOn: state.wallpapers.timerOn,
+            timerOff: cleanForGlobal(state.wallpapers.timerOff, 'aurora'),
+            timerOn: cleanForGlobal(state.wallpapers.timerOn, 'cosmos'),
             updatedAt: new Date().toISOString()
           };
+          if (hadLocalBlob) {
+            showToast('Local device files cannot sync globally — use HTTPS URLs or live presets for mobile/friends');
+          }
 
           if (!endpoint) {
             if (broadcast) broadcast.postMessage({ type: 'WALLPAPERS_DUAL_UPDATE', wallpapers: payload });
@@ -4742,6 +4799,22 @@
       // BOOTSTRAP
       // =========================================================================
       window.addEventListener('resize', resizeWallpaper);
+      window.addEventListener('orientationchange', () => setTimeout(resizeWallpaper, 200));
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', resizeWallpaper);
+      }
+      ['bgVideo', 'bgVideoB', 'bgImage'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('error', () => {
+            if (state.wallpaper.type !== 'canvas') {
+              const fallbackPreset = activeSlotKey === 'timerOn' ? 'cosmos' : 'aurora';
+              state.wallpapers[activeSlotKey] = { type: 'canvas', preset: fallbackPreset, url: '' };
+              applyWallpaper(state.wallpapers[activeSlotKey], false, false, activeSlotKey);
+            }
+          });
+        }
+      });
       initGroups();
       resizeWallpaper();
       bindEvents();
