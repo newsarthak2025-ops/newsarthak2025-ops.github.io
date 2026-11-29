@@ -285,7 +285,7 @@
   <!-- ================= BOTTOM-LEFT CORNER: COMPACT CAMERA GUARD + CRYSTAL MUSIC STUDIO ================= -->
   <div class="zen-hide fixed safe-bottom left-3 z-30 flex flex-col items-start gap-2 max-w-[calc(100vw-24px)]">
     <!-- Expandable Camera Guard Popover -->
-    <div id="cameraPopover" class="hidden glass-panel panel-pop rounded-2xl p-3 w-[275px] max-w-[calc(100vw-24px)] flex flex-col gap-2.5">
+    <div id="cameraPopover" class="hidden relative z-40 glass-panel panel-pop rounded-2xl p-3 w-[275px] max-w-[calc(100vw-24px)] flex flex-col gap-2.5">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-1.5">
           <i data-lucide="video" class="w-4 h-4 text-cyan-400"></i>
@@ -357,7 +357,7 @@
     </div>
 
     <!-- Expandable Crystal-Clear Music Studio Popover -->
-    <div id="musicPopover" class="hidden glass-panel panel-pop rounded-2xl p-3 w-[290px] max-w-[calc(100vw-24px)] flex flex-col gap-2.5">
+    <div id="musicPopover" class="hidden relative z-40 glass-panel panel-pop rounded-2xl p-3 w-[290px] max-w-[calc(100vw-24px)] flex flex-col gap-2.5">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-1.5">
           <i data-lucide="music" class="w-4 h-4 text-cyan-400"></i>
@@ -2091,6 +2091,7 @@
             throw new Error('Webcam API unavailable');
           }
           let stream = null;
+          let lastErr = null;
           const camConstraints = [
             { video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 } }, audio: false },
             { video: { facingMode: 'user' }, audio: false },
@@ -2100,9 +2101,15 @@
             try {
               stream = await navigator.mediaDevices.getUserMedia(c);
               if (stream) break;
-            } catch (_) {}
+            } catch (e) {
+              lastErr = e;
+              // Don't retry if user explicitly denied permission or site isn't HTTPS
+              if (e && (e.name === 'NotAllowedError' || e.name === 'PermissionDeniedError' || e.name === 'SecurityError')) {
+                break;
+              }
+            }
           }
-          if (!stream) throw new Error('Camera permission or device unavailable');
+          if (!stream) throw (lastErr || new Error('Camera unavailable'));
           state.camera.stream = stream;
           state.camera.active = true;
           state.camera.inFrame = true;
@@ -2160,7 +2167,16 @@
           state.camera.rafId = requestAnimationFrame(loop);
           return true;
         } catch (err) {
-          showToast('Camera unavailable here — enable Simulation in Camera Guard to test');
+          const ename = err && err.name ? err.name : '';
+          if (ename === 'NotAllowedError' || ename === 'PermissionDeniedError') {
+            showToast('Camera blocked — tap the shield/lock icon in your address bar → Allow Camera');
+          } else if (ename === 'NotReadableError' || ename === 'TrackStartError') {
+            showToast('Camera is busy in another app — close it and tap Enable Camera');
+          } else if (!window.isSecureContext) {
+            showToast('Camera requires HTTPS — open your https:// GitHub Pages link');
+          } else {
+            showToast(`Camera error (${ename || 'unavailable'}) — check browser permissions or use Sim`);
+          }
           return false;
         }
       }
