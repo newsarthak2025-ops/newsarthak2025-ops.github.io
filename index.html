@@ -164,8 +164,32 @@
     #shPage2>.sticky,#shPage3>.sticky{flex:none}
     #shYtMain{flex:1;min-height:0;overflow-y:auto;padding:.55rem .75rem .9rem;display:flex;flex-direction:column;gap:.55rem;width:100%;max-width:1380px;margin:0 auto}
     #shYtGrid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:.65rem;flex:1;min-height:0;align-items:start}
-    #shYtMain.yt-theater #shYtGrid{grid-template-columns:minmax(0,1fr)}
-    #shYtMain.yt-theater #ytSideCol{display:none}
+    /* Dedicated YouTube Search Results Page View */
+    #ytSearchPageView{display:none;flex-direction:column;gap:.65rem;width:100%}
+    #shYtMain.yt-search-mode #ytSearchPageView{display:flex}
+    #shYtMain.yt-search-mode #shYtGrid{display:none}
+    #ytSearchPageGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.75rem}
+    .yt-big-card{display:flex;flex-direction:column;border-radius:1rem;overflow:hidden;background:rgba(8,12,22,.68);border:1px solid rgba(255,255,255,.12);cursor:pointer;transition:transform .14s ease,border-color .14s ease}
+    .yt-big-card:hover{transform:translateY(-2px);border-color:rgba(34,211,238,.55)}
+    .yt-big-thumb{position:relative;width:100%;aspect-ratio:16/9;background:#05070d;overflow:hidden}
+    .yt-big-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    /* True Edge-to-Edge Full-Window Theater Mode (hides search bar, headers, and all extra panels) */
+    #shPage3.yt-theater-full{padding:0!important}
+    #shPage3.yt-theater-full #ytTopBar,
+    #shPage3.yt-theater-full #ytSideCol,
+    #shPage3.yt-theater-full #ytNowCard,
+    #shPage3.yt-theater-full #ytInterestsCard,
+    #shPage3.yt-theater-full #ytFooterBar,
+    #shPage3.yt-theater-full #ytOriginHint,
+    #shPage3.yt-theater-full #ytBackToSearchBar,
+    #shPage3.yt-theater-full #ytSearchPageView{display:none!important}
+    #shPage3.yt-theater-full #shYtMain{padding:0!important;max-width:none!important;overflow:hidden!important;gap:0!important}
+    #shPage3.yt-theater-full #shYtGrid{display:block!important;width:100%!important;height:100%!important}
+    #shPage3.yt-theater-full #ytPlayerCol{width:100%!important;height:100%!important;gap:0!important}
+    #shPage3.yt-theater-full #shYtWrap{padding:0!important;border:0!important;border-radius:0!important;background:#000!important;width:100vw!important;height:100dvh!important}
+    #shPage3.yt-theater-full #shYt{width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:0!important}
+    #ytExitTheaterFloat{position:fixed;top:.75rem;right:.75rem;z-index:85;opacity:.38;transition:opacity .16s ease}
+    #ytExitTheaterFloat:hover{opacity:1}
     #shYtWrap{width:100%}
     .yt-chip{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);color:#d4d4d8;border-radius:9999px;padding:.22rem .62rem;font-size:.66rem;font-weight:600;white-space:nowrap;cursor:pointer;transition:all .16s ease}
     .yt-chip:hover{background:rgba(255,255,255,.12);color:#fff}
@@ -1142,7 +1166,7 @@
     </section>
 
     <section id="shPage3">
-      <div class="sticky top-0 z-40 rounded-b-2xl flex flex-col gap-2 px-3 py-2" style="background:rgba(6,10,18,.58);border-bottom:1px solid rgba(255,255,255,.12);padding-top:max(.45rem,env(safe-area-inset-top))">
+      <div id="ytTopBar" class="sticky top-0 z-40 rounded-b-2xl flex flex-col gap-2 px-3 py-2" style="background:rgba(6,10,18,.68);border-bottom:1px solid rgba(255,255,255,.12);padding-top:max(.45rem,env(safe-area-inset-top))">
         <!-- Row 1: Clean Studio Brand, Timer & Nav -->
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-2 text-xs min-w-0">
@@ -1183,18 +1207,34 @@
         </div>
       </div>
 
+      <button id="ytExitTheaterFloat" class="hidden btn-pop glass-pill rounded-full px-3.5 py-1.5 text-xs font-bold text-white border border-white/25">✕ Exit Theater</button>
       <div id="shYtMain">
+        <!-- Dedicated Full-Width YouTube Search Results Page -->
+        <div id="ytSearchPageView">
+          <div class="flex items-center justify-between gap-2 flex-wrap px-1">
+            <div id="ytSearchPageHeading" class="text-xs sm:text-sm font-bold text-white">Search Results</div>
+            <button id="ytCloseSearchPageBtn" class="btn-pop sh-ghost">← Back to Player</button>
+          </div>
+          <div id="ytSearchPageNotice" class="hidden rounded-2xl bg-amber-500/12 border border-amber-400/35 p-3 text-xs text-amber-100 flex flex-col gap-2"></div>
+          <div id="ytSearchPageGrid"></div>
+          <button id="ytSearchPageMoreBtn" class="hidden btn-pop sh-btn mx-auto px-6">Load More Videos</button>
+        </div>
+
         <!-- Main 2-Column Studio Grid -->
         <div id="shYtGrid">
           <!-- Left: Distraction-Free Video Player + Controls + Meta -->
-          <div class="flex flex-col gap-2 min-w-0">
+          <div id="ytPlayerCol" class="flex flex-col gap-2 min-w-0">
+            <div id="ytBackToSearchBar" class="hidden flex items-center justify-between gap-2 px-1">
+              <button id="ytBackToSearchBtn" class="btn-pop sh-ghost">← Back to Search Results</button>
+              <span id="ytActiveQueryTag" class="text-[10.5px] text-cyan-300 font-mono truncate"></span>
+            </div>
             <div id="shYtWrap" class="sh-card !p-1.5">
               <div id="shYt" class="aspect-video w-full rounded-xl bg-black/55 flex items-center justify-center overflow-hidden"></div>
             </div>
             <div id="ytOriginHint" class="hidden rounded-xl bg-amber-500/12 border border-amber-400/30 px-3 py-1.5 text-[10.5px] text-amber-200 flex items-center justify-between gap-2 flex-wrap"><span>If YouTube shows <strong>Error 153</strong> here, it is because local files or embedded previews strip the HTTP Referer header. Open this page on your live <strong>https://</strong> site (e.g. GitHub Pages) to play directly.</span></div>
 
             <!-- Now Playing Bar + Playback Speed + Study Actions -->
-            <div class="sh-card !p-2.5 flex flex-col gap-2">
+            <div id="ytNowCard" class="sh-card !p-2.5 flex flex-col gap-2">
               <div class="flex items-start justify-between gap-2 flex-wrap">
                 <div class="min-w-0 flex-1">
                   <div id="ytNowTitle" class="text-xs sm:text-sm font-bold text-white truncate">Select a video or search any topic above</div>
@@ -1221,7 +1261,7 @@
             </div>
 
             <!-- Personalized Topic Chips from User's Search & Watch History DB -->
-            <div class="sh-card !p-2.5 flex flex-col gap-1.5">
+            <div id="ytInterestsCard" class="sh-card !p-2.5 flex flex-col gap-1.5">
               <div class="flex items-center justify-between gap-2 flex-wrap text-[10px] text-zinc-400">
                 <span class="font-bold uppercase tracking-wider text-cyan-200">Your Personal Interests &amp; Recent Searches</span>
                 <span id="ytProfileSyncLabel" class="font-mono text-[9.5px] text-zinc-400">Local Profile DB</span>
@@ -1277,7 +1317,7 @@
         </div>
 
         <!-- Required YouTube API Services Attribution Footer -->
-        <div class="text-center text-[10px] text-zinc-400 pb-1 flex items-center justify-center gap-2 flex-wrap">
+        <div id="ytFooterBar" class="text-center text-[10px] text-zinc-400 pb-1 flex items-center justify-center gap-2 flex-wrap">
           <span>Powered by YouTube API Services</span>
           <span>•</span>
           <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-cyan-300 underline">YouTube Terms of Service</a>
@@ -6107,7 +6147,7 @@
         renderYtResults();
       }
       function getYtApiKey() {
-        return (ytState.apiKey || DEFAULT_YT_API_KEY || '').trim();
+        return (ytState.apiKey || DEFAULT_YT_API_KEY || state.settings.fbApiKey || DEFAULT_FIREBASE_WEB_API_KEY || '').trim();
       }
       function parseIsoDuration(iso) {
         const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(String(iso || ''));
@@ -6298,39 +6338,105 @@
           });
         }
       }
+      function setYtSearchPageOpen(open) {
+        const main = $s('shYtMain');
+        if (main) main.classList.toggle('yt-search-mode', !!open);
+        const backBar = $s('ytBackToSearchBar');
+        if (backBar) backBar.classList.toggle('hidden', !!open || !ytState.query);
+        const qTag = $s('ytActiveQueryTag');
+        if (qTag) qTag.textContent = ytState.query ? 'Search: "' + ytState.query + '"' : '';
+      }
+
+      function renderSearchPageView(items, noticeInfo = null) {
+        const grid = $s('ytSearchPageGrid'), head = $s('ytSearchPageHeading'), notice = $s('ytSearchPageNotice'), more = $s('ytSearchPageMoreBtn');
+        if (!grid) return;
+        head.textContent = ytState.query
+          ? `Search results for "${ytState.query}" (${items.length} videos · Shorts blocked)`
+          : 'Search Results';
+        notice.replaceChildren();
+        if (noticeInfo) {
+          notice.classList.remove('hidden');
+          const msg = mk('div', 'leading-relaxed', noticeInfo.message);
+          const row = mk('div', 'flex items-center gap-2 flex-wrap');
+          const enableA = mk('a', 'btn-pop sh-btn inline-flex items-center gap-1', '1. Enable YouTube Data API v3 in Google Cloud ↗');
+          enableA.href = 'https://console.cloud.google.com/apis/library/youtube.googleapis.com';
+          enableA.target = '_blank';
+          enableA.rel = 'noopener noreferrer';
+          const settingsB = mk('button', 'btn-pop sh-ghost', '2. Paste API Key in Settings');
+          settingsB.onclick = () => { document.getElementById('settingsBtn').click(); };
+          const openYtA = mk('a', 'btn-pop sh-ghost inline-flex items-center gap-1', `Open "${ytState.query}" on YouTube ↗`);
+          openYtA.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(ytState.query);
+          openYtA.target = '_blank';
+          openYtA.rel = 'noopener noreferrer';
+          row.append(enableA, settingsB, openYtA);
+          notice.append(msg, row);
+        } else {
+          notice.classList.add('hidden');
+        }
+        grid.replaceChildren();
+        if (!items.length && !noticeInfo) {
+          grid.appendChild(mk('div', 'col-span-full text-center text-xs text-zinc-400 py-8', 'No non-Short videos matched this query. Try another search or toggle Education Only off.'));
+        }
+        items.forEach((item) => {
+          const card = mk('div', 'yt-big-card');
+          const tw = mk('div', 'yt-big-thumb');
+          const img = mk('img', '');
+          img.alt = item.title || 'Video thumbnail';
+          img.loading = 'lazy';
+          img.src = item.thumb || (item.k === 'video' ? `https://i.ytimg.com/vi/${encodeURIComponent(item.id)}/mqdefault.jpg` : 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#0f172a"/><text x="160" y="96" text-anchor="middle" fill="#67e8f9" font-size="18" font-family="sans-serif" font-weight="bold">PLAYLIST</text></svg>'));
+          tw.appendChild(img);
+          if (item.dur) tw.appendChild(mk('span', 'yt-dur', item.dur));
+          const body = mk('div', 'p-2.5 flex flex-col gap-1.5 flex-1 justify-between');
+          const top = mk('div', 'flex flex-col gap-1');
+          top.append(
+            mk('div', 'text-xs font-bold text-white leading-snug line-clamp-2', item.title || 'Video'),
+            mk('div', 'text-[10.5px] text-zinc-400 truncate', [item.channel, item.views].filter(Boolean).join(' • '))
+          );
+          const acts = mk('div', 'flex items-center gap-1.5 pt-1');
+          const playB = mk('button', 'btn-pop sh-btn flex-1', '▶ Watch');
+          playB.onclick = (e) => { e.stopPropagation(); setYtSearchPageOpen(false); setYt(item.k || 'video', item.id, item); };
+          const qB = mk('button', 'btn-pop sh-ghost', '+ Queue');
+          qB.onclick = (e) => { e.stopPropagation(); addToYtQueue(item); };
+          acts.append(playB, qB);
+          body.append(top, acts);
+          card.append(tw, body);
+          card.onclick = () => { setYtSearchPageOpen(false); setYt(item.k || 'video', item.id, item); };
+          grid.appendChild(card);
+        });
+        more.classList.toggle('hidden', !ytState.nextPageToken);
+      }
+
       function renderYtResults() {
         const list = $s('ytResultsList'), status = $s('ytResultsStatus'), moreBtn = $s('ytLoadMoreBtn');
         list.replaceChildren();
         const items = ytState.results.length ? ytState.results : YT_CURATED_CATALOG;
         if (!ytState.results.length && !ytState.query) {
-          status.textContent = getYtApiKey()
-            ? 'API v3 ready — search any topic above (Shorts blocked) or pick a curated lecture below:'
-            : 'Curated Study Library — paste any YouTube URL above, or click API Key to unlock live search across all of YouTube:';
+          status.textContent = 'Personalize suggestion — search or watch any video to tailor suggestions to your history.';
         }
         if (!items.length) {
-          list.appendChild(mk('div', 'text-xs text-zinc-400 text-center py-6', 'No non-Short lectures matched. Try another query or toggle Educational only off.'));
+          list.appendChild(mk('div', 'text-xs text-zinc-400 text-center py-6', 'No non-Short videos matched. Try another query or toggle Education Only off.'));
         }
         items.forEach((item) => {
           const card = mk('div', 'yt-res-card');
           const thumbWrap = mk('div', 'yt-thumb');
           const img = mk('img', '');
-          img.alt = item.title || 'Lecture thumbnail';
+          img.alt = item.title || 'Video thumbnail';
           img.loading = 'lazy';
           img.src = item.thumb || (item.k === 'video' ? `https://i.ytimg.com/vi/${encodeURIComponent(item.id)}/mqdefault.jpg` : 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="#0f172a"/><text x="80" y="50" text-anchor="middle" fill="#67e8f9" font-size="13" font-family="sans-serif" font-weight="bold">PLAYLIST</text></svg>'));
           thumbWrap.appendChild(img);
           if (item.dur) thumbWrap.appendChild(mk('span', 'yt-dur', item.dur));
           const info = mk('div', 'min-w-0 flex-1 flex flex-col justify-between gap-1');
-          const tEl = mk('div', 'text-[11px] font-bold text-white leading-snug line-clamp-2', item.title || 'Lecture');
+          const tEl = mk('div', 'text-[11px] font-bold text-white leading-snug line-clamp-2', item.title || 'Video');
           const sub = mk('div', 'text-[10px] text-zinc-400 truncate', [item.channel, item.views].filter(Boolean).join(' • '));
           const acts = mk('div', 'flex items-center gap-1 pt-0.5');
           const playB = mk('button', 'btn-pop sh-btn !py-0.5 !px-2 !text-[10px]', '▶ Play');
-          playB.onclick = (e) => { e.stopPropagation(); setYt(item.k || 'video', item.id, item); };
+          playB.onclick = (e) => { e.stopPropagation(); setYtSearchPageOpen(false); setYt(item.k || 'video', item.id, item); };
           const qB = mk('button', 'btn-pop sh-ghost !py-0.5 !px-2 !text-[10px]', '+ Queue');
           qB.onclick = (e) => { e.stopPropagation(); addToYtQueue(item); };
           acts.append(playB, qB);
           info.append(tEl, sub, acts);
           card.append(thumbWrap, info);
-          card.onclick = () => setYt(item.k || 'video', item.id, item);
+          card.onclick = () => { setYtSearchPageOpen(false); setYt(item.k || 'video', item.id, item); };
           list.appendChild(card);
         });
         moreBtn.classList.toggle('hidden', !ytState.nextPageToken);
@@ -6425,28 +6531,40 @@
         const status = $s('ytResultsStatus');
         if (!q) {
           ytState.query = '';
+          setYtSearchPageOpen(false);
           loadPersonalizedFeed(false);
           return;
         }
-        if (!pageToken && !isAutoForYou) recordYtSearch(q);
+        if (!pageToken && !isAutoForYou) {
+          recordYtSearch(q);
+          setYtSearchPageOpen(true);
+          renderSearchPageView([], null);
+          const head = $s('ytSearchPageHeading');
+          if (head) head.textContent = `Searching YouTube for "${q}" (filtering out Shorts/Reels)...`;
+        }
+        const ql = q.toLowerCase();
+        const localHits = YT_CURATED_CATALOG.filter((c) => (c.title + ' ' + c.channel + ' ' + c.tags).toLowerCase().includes(ql));
         const apiKey = getYtApiKey();
         if (!apiKey) {
-          const ql = q.toLowerCase();
-          const localHits = YT_CURATED_CATALOG.filter((c) => (c.title + ' ' + c.channel + ' ' + c.tags).toLowerCase().includes(ql));
           ytState.results = localHits;
           ytState.nextPageToken = '';
-          status.textContent = localHits.length
-            ? `Found ${localHits.length} curated match(es) for "${q}". Add a free API key above to search all of YouTube.`
-            : `No curated match for "${q}". Tap "API Key" above to enable live YouTube search (free 100 searches/day), or paste any lecture URL.`;
+          if (!isAutoForYou) {
+            renderSearchPageView(localHits, {
+              message: 'Add a free YouTube Data API v3 key in Settings (100 searches/day free) to pull live YouTube search results for any topic right here.'
+            });
+          }
           renderYtResults();
           return;
         }
-        const cacheKey = [q.toLowerCase(), ytState.dur, ytState.sort, sh.ytEdu ? 'edu' : 'all', pageToken].join('|');
+        const cacheKey = [ql, ytState.dur, ytState.sort, sh.ytEdu ? 'edu' : 'all', pageToken].join('|');
         if (!pageToken && ytState.cache.has(cacheKey)) {
           const cached = ytState.cache.get(cacheKey);
           ytState.results = cached.items;
           ytState.nextPageToken = cached.nextPageToken;
-          status.textContent = `Showing ${cached.items.length} non-Short results for "${q}" (cached — 0 quota used)`;
+          status.textContent = isAutoForYou
+            ? `Personalize suggestion — based on your search & watch history ("${q}", Shorts blocked)`
+            : `Showing ${cached.items.length} non-Short results for "${q}" (cached)`;
+          if (!isAutoForYou) renderSearchPageView(cached.items, null);
           renderYtResults();
           return;
         }
@@ -6458,7 +6576,7 @@
             type: 'video',
             videoEmbeddable: 'true',
             safeSearch: 'strict',
-            maxResults: '12',
+            maxResults: '15',
             order: ytState.sort,
             key: apiKey
           });
@@ -6469,8 +6587,12 @@
           const sJson = await sRes.json();
           if (!sRes.ok || sJson.error) {
             const msg = sJson.error && sJson.error.message ? sJson.error.message : ('HTTP ' + sRes.status);
-            status.textContent = 'YouTube API error: ' + msg;
-            showToast('YouTube API error — check your API key or daily quota');
+            status.textContent = 'YouTube API: ' + msg;
+            if (!isAutoForYou) {
+              renderSearchPageView(localHits, {
+                message: `YouTube Data API v3 returned an error (${msg}). Enable "YouTube Data API v3" in your Google Cloud project or paste a dedicated YouTube API key in Settings.`
+              });
+            }
             return;
           }
           const rawItems = Array.isArray(sJson.items) ? sJson.items : [];
@@ -6490,8 +6612,7 @@
             const sn = it.snippet || {};
             const det = detailMap[vid];
             const sec = det && det.contentDetails ? parseIsoDuration(det.contentDetails.duration) : 0;
-            const title = decodeEntities(sn.title || 'Lecture');
-            // Strict Shorts / Reels filter: drop <= 61s videos and #shorts tagged clips
+            const title = decodeEntities(sn.title || 'Video');
             if ((sec > 0 && sec <= 61) || /#shorts?/i.test(title)) return null;
             return {
               k: 'video',
@@ -6500,7 +6621,7 @@
               channel: decodeEntities(sn.channelTitle || 'YouTube'),
               dur: sec > 0 ? fmtSec(sec) : '',
               views: det && det.statistics ? fmtViews(det.statistics.viewCount) : '',
-              thumb: (sn.thumbnails && (sn.thumbnails.medium || sn.thumbnails.default) && (sn.thumbnails.medium || sn.thumbnails.default).url) || ''
+              thumb: (sn.thumbnails && (sn.thumbnails.high || sn.thumbnails.medium || sn.thumbnails.default) && (sn.thumbnails.high || sn.thumbnails.medium || sn.thumbnails.default).url) || ''
             };
           }).filter(Boolean);
           ytState.results = pageToken ? ytState.results.concat(cleaned) : cleaned;
@@ -6509,9 +6630,15 @@
           status.textContent = isAutoForYou
             ? `Personalize suggestion — based on your search & watch history ("${q}", Shorts blocked)`
             : `Showing ${ytState.results.length} distraction-free videos for "${q}" (Shorts blocked)`;
+          if (!isAutoForYou) renderSearchPageView(ytState.results, null);
           renderYtResults();
         } catch (_) {
-          status.textContent = 'Could not reach YouTube Data API. Check your internet connection or API key.';
+          status.textContent = 'Could not reach YouTube Data API. Check internet connection.';
+          if (!isAutoForYou) {
+            renderSearchPageView(localHits, {
+              message: 'Could not reach YouTube Data API right now. Check your connection or open the search on YouTube below.'
+            });
+          }
         }
       }
       function downloadText(name, text) {
@@ -6685,11 +6812,18 @@
         if (ytApiIn) ytApiIn.value = ytState.apiKey;
         $s('shToYtBtn').onclick = toP3;
         $s('ytTimerToggle3').onclick = () => { if (state.timer.running) pauseTimer(false); else startTimer(); };
-        $s('ytTheaterBtn').onclick = () => {
-          ytState.theater = !ytState.theater;
-          $s('shYtMain').classList.toggle('yt-theater', ytState.theater);
+        const setTheaterFull = (on) => {
+          ytState.theater = !!on;
+          $s('shPage3').classList.toggle('yt-theater-full', ytState.theater);
+          $s('ytExitTheaterFloat').classList.toggle('hidden', !ytState.theater);
           $s('ytTheaterBtn').textContent = ytState.theater ? 'Exit Theater' : 'Theater';
+          if (ytState.theater) setYtSearchPageOpen(false);
         };
+        $s('ytTheaterBtn').onclick = () => setTheaterFull(!ytState.theater);
+        $s('ytExitTheaterFloat').onclick = () => setTheaterFull(false);
+        $s('ytCloseSearchPageBtn').onclick = () => setYtSearchPageOpen(false);
+        $s('ytBackToSearchBtn').onclick = () => { if (ytState.query) setYtSearchPageOpen(true); };
+        $s('ytSearchPageMoreBtn').onclick = () => { if (ytState.query && ytState.nextPageToken) searchYouTubeLectures(ytState.query, ytState.nextPageToken); };
         $s('ytApiKeySave').onclick = () => {
           ytState.apiKey = $s('ytApiKeyInput').value.trim();
           safeStore.set('sp_yt_api_key', ytState.apiKey);
@@ -6731,11 +6865,7 @@
           if (r) {
             setYt(r.k, r.id);
           } else {
-            if (ytState.theater) {
-              ytState.theater = false;
-              $s('shYtMain').classList.remove('yt-theater');
-              $s('ytTheaterBtn').textContent = 'Theater';
-            }
+            if (ytState.theater) setTheaterFull(false);
             setYtTab('results');
             searchYouTubeLectures(val);
           }
@@ -6821,7 +6951,7 @@
         nodes.forEach((n) => { n.onclick = () => { if (n.dataset.acc === 'yt') { setOpen(''); toP3(); return; } setOpen(openKey === n.dataset.acc ? '' : n.dataset.acc); }; });
         panels.forEach((q) => { q.querySelector('.sh-x').onclick = () => setOpen(''); });
         stage.addEventListener('click', (e) => { if (openKey && !e.target.closest('.sh-panel,.sh-node')) setOpen(''); });
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('on-p2')) { e.stopImmediatePropagation(); if (openKey) setOpen(''); else if (sc.scrollTop > window.innerHeight * 1.5) toP2(); else toP1(); } }, true);
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('on-p2')) { e.stopImmediatePropagation(); if (ytState.theater) setTheaterFull(false); else if ($s('shYtMain').classList.contains('yt-search-mode')) setYtSearchPageOpen(false); else if (openKey) setOpen(''); else if (sc.scrollTop > window.innerHeight * 1.5) toP2(); else toP1(); } }, true);
 
         renderShields(); renderChips(); renderStrict(); renderExam(); renderYt(); renderMini();
         setInterval(() => { if (state.timer.running && !document.hidden) renderMini(); }, 1000);
