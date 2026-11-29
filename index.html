@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Study Peak — Focus &amp; Group Study Arena</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -160,10 +161,24 @@
     #shSpacer{height:100dvh;scroll-snap-align:start;pointer-events:none}
     #shPage2,#shPage3{height:100dvh;display:flex;flex-direction:column;scroll-snap-align:start;pointer-events:auto;background:transparent;padding-bottom:env(safe-area-inset-bottom)}
     #shPage2>.sticky,#shPage3>.sticky{flex:none}
-    #shYtMain{flex:1;min-height:0;overflow-y:auto;padding:.6rem .75rem .9rem;display:flex;flex-direction:column;align-items:center;gap:.5rem}
-    #shYtWrap{width:min(100%,calc((100dvh - 15rem) * 1.7778));min-width:min(100%,320px)}
-    body header.fixed,body main.fixed,body .zen-hide,body #shPill{opacity:calc(1 - var(--sh-p,0) * 1.6)!important}
-    body.on-p2 header.fixed,body.on-p2 .zen-hide,body.on-p2 #shPill,body.on-p2 main.fixed *{pointer-events:none!important}
+    #shYtMain{flex:1;min-height:0;overflow-y:auto;padding:.55rem .75rem .9rem;display:flex;flex-direction:column;gap:.55rem;width:100%;max-width:1380px;margin:0 auto}
+    #shYtGrid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:.65rem;flex:1;min-height:0;align-items:start}
+    #shYtMain.yt-theater #shYtGrid{grid-template-columns:minmax(0,1fr)}
+    #shYtMain.yt-theater #ytSideCol{display:none}
+    #shYtWrap{width:100%}
+    .yt-chip{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);color:#d4d4d8;border-radius:9999px;padding:.22rem .62rem;font-size:.66rem;font-weight:600;white-space:nowrap;cursor:pointer;transition:all .16s ease}
+    .yt-chip:hover{background:rgba(255,255,255,.12);color:#fff}
+    .yt-chip.active{background:rgba(34,211,238,.2);border-color:rgba(34,211,238,.55);color:#a5f3fc}
+    .yt-tab{flex:1;padding:.34rem .5rem;font-size:.68rem;font-weight:700;border-radius:.65rem;color:#a1a1aa;background:transparent;border:1px solid transparent;cursor:pointer;transition:all .16s ease}
+    .yt-tab.active{background:rgba(34,211,238,.18);border-color:rgba(34,211,238,.45);color:#a5f3fc}
+    .yt-res-card{display:flex;gap:.55rem;padding:.4rem;border-radius:.85rem;background:rgba(8,12,22,.36);border:1px solid rgba(255,255,255,.1);cursor:pointer;transition:border-color .16s ease,background .16s ease;text-align:left;width:100%}
+    .yt-res-card:hover{border-color:rgba(34,211,238,.45);background:rgba(8,12,22,.56)}
+    .yt-thumb{position:relative;width:7.2rem;aspect-ratio:16/9;border-radius:.55rem;overflow:hidden;flex:none;background:rgba(0,0,0,.5)}
+    .yt-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .yt-dur{position:absolute;bottom:3px;right:3px;background:rgba(0,0,0,.82);color:#fff;font-family:'JetBrains Mono',monospace;font-size:.58rem;font-weight:700;padding:1px 4px;border-radius:4px}
+    @media (max-width:960px){#shYtGrid{grid-template-columns:minmax(0,1fr)}#ytSideCol{max-height:none}}
+    body header.fixed,body main.fixed,body .zen-hide,body #shPill,body #p1TopRight{opacity:calc(1 - var(--sh-p,0) * 1.6)!important}
+    body.on-p2 header.fixed,body.on-p2 .zen-hide,body.on-p2 #shPill,body.on-p2 #p1TopRight,body.on-p2 main.fixed *{pointer-events:none!important}
     #shPill{transition:opacity .3s ease,transform .16s ease}
     .sh-card{background:rgba(8,12,22,.14);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 32px rgba(0,0,0,.22);border-radius:1.5rem;padding:1rem;text-shadow:0 1px 8px rgba(0,0,0,.75)}
     .sh-card .glass-pill{background:rgba(8,12,22,.2);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:none}
@@ -250,7 +265,7 @@
   </header>
 
   <!-- ================= TOP-RIGHT CORNER: PROFILE + SOUND + ZEN + SETTINGS ================= -->
-  <div class="fixed top-3 right-3 z-30 flex items-center gap-1.5">
+  <div id="p1TopRight" class="fixed top-3 right-3 z-30 flex items-center gap-1.5">
     <button id="profileBtn" class="zen-hide glass-pill btn-pop rounded-full pl-1.5 pr-3 py-1 flex items-center gap-2 text-xs font-semibold text-zinc-100 hover:border-cyan-400/40" title="Profile &amp; Sign In">
       <span id="profileAvatar" class="w-6 h-6 rounded-full bg-gradient-to-tr from-cyan-500 to-indigo-500 flex items-center justify-center text-[11px] font-bold text-white">S</span>
       <span id="profileNameLabel" class="hidden sm:inline max-w-[145px] truncate">Sign In</span><span id="profileVerifiedDot" class="hidden text-[10px] text-emerald-300 font-bold" title="Verified Account">✓</span>
@@ -1006,7 +1021,7 @@
           <span id="shMiniTime" class="font-mono text-cyan-200">○ 00:00</span>
           <span id="shMiniLock" class="glass-pill rounded-full px-2.5 py-0.5 text-[11px] text-zinc-200">Strict off</span>
         </div>
-        <button id="shBack" class="btn-pop sh-ghost">↑ Back to Focus Canvas</button>
+        <div class="flex items-center gap-1.5"><button id="shToYtBtn" class="btn-pop sh-btn">↓ YouTube Studio</button><button id="shBack" class="btn-pop sh-ghost">↑ Back to Focus Canvas</button></div>
       </div>
       <div id="shStage">
         <div class="sh-hub">
@@ -1059,20 +1074,167 @@
     </section>
 
     <section id="shPage3">
-      <div class="sticky top-0 z-40 glass-timer rounded-b-2xl flex items-center justify-between gap-2 px-3 py-1.5" style="padding-top:max(.375rem,env(safe-area-inset-top))">
-        <div class="flex items-center gap-2 text-xs min-w-0">
-          <span class="font-extrabold text-white">Study Player</span>
-          <span id="shMiniTime3" class="font-mono text-cyan-200">○ 00:00</span>
-          <span id="shMiniLock3" class="glass-pill rounded-full px-2.5 py-0.5 text-[11px] text-zinc-200">Strict off</span>
+      <div class="sticky top-0 z-40 glass-panel rounded-b-2xl flex flex-col gap-2 px-3 py-2 border-t-0" style="padding-top:max(.45rem,env(safe-area-inset-top))">
+        <!-- Row 1: Studio Brand, Timer & Nav -->
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2 text-xs min-w-0">
+            <span class="inline-flex items-center gap-1.5 font-extrabold text-white"><span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]"></span>YouTube Study Studio</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">No Shorts / Reels</span>
+            <span id="shMiniTime3" class="font-mono text-cyan-200">○ 00:00</span>
+            <span id="shMiniLock3" class="glass-pill rounded-full px-2.5 py-0.5 text-[11px] text-zinc-200">Strict off</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="ytTimerToggle3" class="btn-pop sh-btn">▶ Focus</button>
+            <button id="ytTheaterBtn" class="btn-pop sh-ghost" title="Toggle Theater Mode">Theater</button>
+            <button id="ytApiSetupBtn" class="btn-pop sh-ghost" title="Configure YouTube Data API v3 Key">API Key</button>
+            <button id="shBack3" class="btn-pop sh-ghost">↑ Dashboard</button>
+            <button id="ytToTopBtn" class="btn-pop sh-ghost hidden sm:inline-block">⇈ Focus</button>
+          </div>
         </div>
-        <button id="shBack3" class="btn-pop sh-ghost">↑ Dashboard</button>
+
+        <!-- Row 2: Always-Visible Sticky Topic Search Bar Directly Above Video Player -->
+        <div class="flex gap-1.5 items-center w-full max-w-[1380px] mx-auto">
+          <div class="relative flex-1 flex items-center">
+            <span class="absolute left-3 text-zinc-400 text-xs pointer-events-none">🔍</span>
+            <input id="shYtUrl" class="sh-in w-full !pl-8 !pr-3 !py-1.5 !text-xs !bg-black/45" placeholder="Search any topic (e.g. Fluid Mechanics, DSA, Calculus, Physics) or paste a YouTube link..." autocomplete="off" />
+          </div>
+          <button id="shYtLoad" class="btn-pop sh-btn !px-4 !py-1.5">Search / Load</button>
+          <button id="shYtTrust" class="btn-pop sh-ghost hidden sm:inline-block">Trust channel</button>
+        </div>
+
+        <!-- Row 3: Compact Distraction-Free Filters + API Drawer -->
+        <div class="flex items-center justify-between gap-2 flex-wrap w-full max-w-[1380px] mx-auto">
+          <div class="flex items-center gap-1 flex-wrap" id="ytFilterBar">
+            <button type="button" class="yt-chip active" data-yt-dur="any">All (&gt;1 min)</button>
+            <button type="button" class="yt-chip" data-yt-dur="medium">Lectures (4–20m)</button>
+            <button type="button" class="yt-chip" data-yt-dur="long">Deep Dive (20m+)</button>
+            <button type="button" id="shYtEdu" class="yt-chip active">Educational only: ON</button>
+          </div>
+          <div class="flex items-center gap-1.5 text-[10px] text-zinc-300">
+            <select id="ytSortSelect" class="sh-in !py-0.5 !px-2 !text-[10px]" aria-label="Sort results">
+              <option value="relevance">Sort: Relevance</option>
+              <option value="viewCount">Sort: Most Viewed</option>
+              <option value="date">Sort: Newest</option>
+            </select>
+            <span id="ytApiBadge" class="px-2 py-0.5 rounded-full text-[9.5px] font-mono bg-amber-500/20 text-amber-200 border border-amber-400/30">Curated Mode</span>
+          </div>
+        </div>
+
+        <!-- Inline API Key Drawer (Hidden by default) -->
+        <div id="ytApiDrawer" class="hidden pt-2 border-t border-white/10 flex flex-col gap-1.5 w-full max-w-[1380px] mx-auto">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-[11px] font-bold text-cyan-200">Connect Free YouTube Data API v3 Key (Search All of YouTube — 0 Shorts)</span>
+            <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener noreferrer" class="text-[10px] text-cyan-300 underline">Get free key in Google Cloud →</a>
+          </div>
+          <p class="text-[10px] text-zinc-400 leading-snug">Free tier includes 10,000 units/day (100 searches/day). Restrict your key to your domain in Google Cloud Console → Credentials → HTTP referrers. Stored locally in your browser.</p>
+          <div class="flex gap-1.5">
+            <input id="ytApiKeyInput" type="password" class="sh-in flex-1 font-mono" placeholder="Paste AIzaSy... YouTube Data API v3 key" autocomplete="off" />
+            <button id="ytApiKeySave" class="btn-pop sh-btn">Save Key</button>
+            <button id="ytApiKeyClear" class="btn-pop sh-ghost">Clear</button>
+          </div>
+        </div>
       </div>
+
       <div id="shYtMain">
-        <div id="shYtWrap" class="sh-card !p-1.5"><div id="shYt" class="aspect-video w-full rounded-xl bg-black/40 flex items-center justify-center overflow-hidden"></div></div>
-        <div id="shYtShelf" class="flex flex-wrap justify-center gap-1.5 w-full max-w-4xl"></div>
-        <div class="flex gap-1.5 w-full max-w-4xl"><input id="shYtUrl" class="sh-in flex-1" placeholder="Paste a lecture or playlist link (no Shorts)" autocomplete="off" /><button id="shYtLoad" class="btn-pop sh-btn">Load</button><button id="shYtTrust" class="btn-pop sh-ghost">Trust channel</button></div>
-        <div class="flex items-center justify-center gap-2 flex-wrap text-[10px] text-zinc-300"><button id="shYtEdu" class="btn-pop sh-ghost"></button><span>No Shorts, no comments, no recommendations outside the channel.</span></div>
-        <div id="shYtTrusted" class="flex flex-wrap justify-center gap-1 w-full max-w-4xl"></div>
+
+        <!-- Main 2-Column Studio Grid -->
+        <div id="shYtGrid">
+          <!-- Left: Distraction-Free Video Player + Controls + Meta -->
+          <div class="flex flex-col gap-2 min-w-0">
+            <div id="shYtWrap" class="sh-card !p-1.5">
+              <div id="shYt" class="aspect-video w-full rounded-xl bg-black/55 flex items-center justify-center overflow-hidden"></div>
+            </div>
+            <div id="ytOriginHint" class="hidden rounded-xl bg-amber-500/12 border border-amber-400/30 px-3 py-1.5 text-[10.5px] text-amber-200 flex items-center justify-between gap-2 flex-wrap"><span>If YouTube shows <strong>Error 153</strong> here, it is because local files or embedded previews strip the HTTP Referer header. Open this page on your live <strong>https://</strong> site (e.g. GitHub Pages) to play directly.</span></div>
+
+            <!-- Now Playing Bar + Playback Speed + Study Actions -->
+            <div class="sh-card !p-2.5 flex flex-col gap-2">
+              <div class="flex items-start justify-between gap-2 flex-wrap">
+                <div class="min-w-0 flex-1">
+                  <div id="ytNowTitle" class="text-xs sm:text-sm font-bold text-white truncate">Select a lecture or search any topic above</div>
+                  <div id="ytNowMeta" class="text-[10.5px] text-zinc-400 truncate">Distraction-free YouTube player • Shorts, comments &amp; autoplay rabbit holes removed</div>
+                </div>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button id="ytQueueCurrentBtn" class="btn-pop sh-ghost" title="Add current video to Study Queue">+ Queue</button>
+                  <button id="ytStampQuickBtn" class="btn-pop sh-btn" title="Capture current timestamp into Lecture Notes">+ Note Stamp</button>
+                  <a id="ytWatchOriginLink" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="btn-pop sh-ghost hidden">YouTube ↗</a>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 flex-wrap pt-1.5 border-t border-white/10">
+                <div class="flex items-center gap-1 flex-wrap" id="ytSpeedBar">
+                  <span class="text-[10px] text-zinc-400 mr-1">Speed:</span>
+                  <button type="button" class="yt-chip" data-yt-speed="0.75">0.75x</button>
+                  <button type="button" class="yt-chip active" data-yt-speed="1">1x</button>
+                  <button type="button" class="yt-chip" data-yt-speed="1.25">1.25x</button>
+                  <button type="button" class="yt-chip" data-yt-speed="1.5">1.5x</button>
+                  <button type="button" class="yt-chip" data-yt-speed="1.75">1.75x</button>
+                  <button type="button" class="yt-chip" data-yt-speed="2">2x</button>
+                </div>
+                <span class="text-[10px] text-zinc-400">Zero Shorts · No Comments · Privacy-Enhanced</span>
+              </div>
+            </div>
+
+            <!-- Quick Study Channels Shelf & Trusted Chips -->
+            <div class="sh-card !p-2.5 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between text-[10px] text-zinc-400">
+                <span class="font-bold uppercase tracking-wider text-zinc-300">Trusted Study Channels (Uploads Only — No Shorts)</span>
+                <span>Click any channel to watch</span>
+              </div>
+              <div id="shYtShelf" class="flex flex-wrap gap-1.5 w-full"></div>
+              <div id="shYtTrusted" class="flex flex-wrap gap-1 w-full"></div>
+            </div>
+          </div>
+
+          <!-- Right: Search Results / Study Queue / Timestamp Notes Drawer -->
+          <div id="ytSideCol" class="sh-card !p-2.5 flex flex-col gap-2 max-h-[calc(100dvh-11.5rem)]">
+            <div class="flex items-center gap-1 bg-black/25 p-1 rounded-xl border border-white/10">
+              <button type="button" class="yt-tab active" data-yt-tab="results">Search &amp; Lectures</button>
+              <button type="button" class="yt-tab" data-yt-tab="queue">Queue (<span id="ytQueueCount">0</span>)</button>
+              <button type="button" class="yt-tab" data-yt-tab="notes">Notes (<span id="ytNotesCount">0</span>)</button>
+            </div>
+
+            <!-- Tab 1: Search Results -->
+            <div id="ytTabResults" class="flex-1 min-h-0 overflow-y-auto flex flex-col gap-1.5 pr-0.5">
+              <div id="ytResultsStatus" class="text-[10.5px] text-zinc-400 px-1">Showing curated study lectures. Search above or add your free API key to search all of YouTube.</div>
+              <div id="ytResultsList" class="flex flex-col gap-1.5"></div>
+              <button id="ytLoadMoreBtn" class="hidden btn-pop sh-ghost w-full mt-1">Load More Results</button>
+            </div>
+
+            <!-- Tab 2: Study Queue & History -->
+            <div id="ytTabQueue" class="hidden flex-1 min-h-0 overflow-y-auto flex flex-col gap-2 pr-0.5">
+              <div class="flex items-center justify-between px-1">
+                <span class="text-[10.5px] font-bold text-zinc-300">Up Next Queue</span>
+                <button id="ytClearQueueBtn" class="text-[10px] text-rose-300 hover:underline">Clear Queue</button>
+              </div>
+              <div id="ytQueueList" class="flex flex-col gap-1.5"></div>
+              <div class="pt-2 border-t border-white/10">
+                <div class="text-[10.5px] font-bold text-zinc-300 px-1 mb-1.5">Recent Lectures</div>
+                <div id="ytHistoryList" class="flex flex-col gap-1.5"></div>
+              </div>
+            </div>
+
+            <!-- Tab 3: Timestamped Lecture Notes -->
+            <div id="ytTabNotes" class="hidden flex-1 min-h-0 overflow-y-auto flex flex-col gap-2 pr-0.5">
+              <div class="flex gap-1.5">
+                <input id="ytNoteInput" class="sh-in flex-1" placeholder="Write a lecture note..." autocomplete="off" />
+                <button id="ytNoteAddBtn" class="btn-pop sh-btn">+ Add</button>
+              </div>
+              <div class="flex items-center justify-between px-1 text-[10px] text-zinc-400">
+                <span>Click a timestamp badge to jump to that exact second</span>
+                <button id="ytNotesExportBtn" class="text-cyan-300 hover:underline">Export .txt</button>
+              </div>
+              <div id="ytNotesList" class="flex flex-col gap-1.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Required YouTube API Services Attribution Footer -->
+        <div class="text-center text-[10px] text-zinc-400 pb-1 flex items-center justify-center gap-2 flex-wrap">
+          <span>Powered by YouTube API Services</span>
+          <span>•</span>
+          <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-cyan-300 underline">YouTube Terms of Service</a>
+          <span>•</span>
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-cyan-300 underline">Google Privacy Policy</a>
+        </div>
       </div>
     </section>
   </div>
@@ -5765,7 +5927,7 @@
         const left = t.targetSec > 0 ? t.targetSec - t.elapsedSec : t.elapsedSec;
         $s('shMiniTime').textContent = (t.running ? '● ' : '○ ') + mmss(left) + (t.targetSec > 0 ? ' left' : ' elapsed');
         $s('shMiniLock').textContent = locked ? '🔒 Locked' : sh.strict ? '🔓 Strict armed' : 'Strict off';
-        $s('shMiniTime3').textContent = $s('shMiniTime').textContent; $s('shMiniLock3').textContent = $s('shMiniLock').textContent;
+        $s('shMiniTime3').textContent = $s('shMiniTime').textContent; $s('shMiniLock3').textContent = $s('shMiniLock').textContent; const ytTb = $s('ytTimerToggle3'); if (ytTb) ytTb.textContent = t.running ? '⏸ Pause' : '▶ Focus';
         $s('shLockLine').textContent = locked ? 'Unlocks automatically at 00:00 (' + mmss(t.targetSec - t.elapsedSec) + ' to go)' : sh.strict ? 'Armed. Locks when a timed session (25/5, 50/10) starts.' : 'Off. Edits and cancelling are allowed.';
         $s('shStatToday').textContent = sh.strikeDay === new Date().toDateString() ? sh.strikesToday : 0;
         $s('shStatTotal').textContent = sh.strikes;
@@ -5797,35 +5959,175 @@
         lab.append(mk('div', 'font-mono text-lg font-bold', days == null ? '—' : String(days)), mk('div', 'text-[9px] text-zinc-400', e.name || 'days left'));
         box.append(svg, lab);
       }
-      const YT_SHELF = [['Khan Academy', 'UC4a-Gbdw7vOaccHmFo40b9g'], ['MIT OpenCourseWare', 'UCEBb1b_L6zDS3xTUrIALZOw'], ['CrashCourse', 'UCX6b17PVsYBQ0ip5gyeme-Q'], ['3Blue1Brown', 'UCYO_jab_esuFRV4b17AJtAw'], ['TED-Ed', 'UCsooa4yRKGN_zEE8iknghZA'], ['Veritasium', 'UCHnyfMqiRRG1u-2MsSQLbXA'], ['Organic Chemistry Tutor', 'UCEWpbFLzoYGPfuWUMFPSaoA'], ['Physics Wallah', 'UCiGyWN6DEbnj2alu7iapuKQ']];
+      // Optional: paste your restricted YouTube Data API v3 key here for GitHub Pages deployment
+      const DEFAULT_YT_API_KEY = '';
+      const YT_SHELF = [
+        ['Khan Academy', 'UC4a-Gbdw7vOaccHmFo40b9g'],
+        ['MIT OpenCourseWare', 'UCEBb1b_L6zDS3xTUrIALZOw'],
+        ['CrashCourse', 'UCX6b17PVsYBQ0ip5gyeme-Q'],
+        ['3Blue1Brown', 'UCYO_jab_esuFRV4b17AJtAw'],
+        ['TED-Ed', 'UCsooa4yRKGN_zEE8iknghZA'],
+        ['Veritasium', 'UCHnyfMqiRRG1u-2MsSQLbXA'],
+        ['Organic Chemistry Tutor', 'UCEWpbFLzoYGPfuWUMFPSaoA'],
+        ['Physics Wallah', 'UCiGyWN6DEbnj2alu7iapuKQ'],
+        ['NPTEL-NOC IITM', 'UCzL_0nVh8es7F726B5rB-rA'],
+        ['Gate Smashers', 'UCJihyK0A38SZ6SdJirEdIOw']
+      ];
+      const YT_CURATED_CATALOG = [
+        { k: 'video', id: 'fNk_zzaMoSs', title: 'Vectors, what even are they? | Essence of linear algebra', channel: '3Blue1Brown', dur: '9:52', tags: 'math linear algebra vectors calculus engineering' },
+        { k: 'video', id: 'WUvTyaaNkzM', title: 'The essence of calculus, Chapter 1', channel: '3Blue1Brown', dur: '17:04', tags: 'math calculus derivatives integrals' },
+        { k: 'video', id: 'spUNpyF58BY', title: 'But what is the Fourier Transform? A visual introduction', channel: '3Blue1Brown', dur: '20:57', tags: 'math signal processing physics engineering fourier' },
+        { k: 'video', id: 'aircAruvnKk', title: 'But what is a neural network? | Deep learning', channel: '3Blue1Brown', dur: '19:13', tags: 'cs ai machine learning deep learning neural networks' },
+        { k: 'list', id: 'PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab', title: 'Essence of Linear Algebra (Full Playlist)', channel: '3Blue1Brown', dur: 'Playlist', tags: 'math linear algebra matrices eigenvalues' },
+        { k: 'list', id: 'PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr', title: 'Essence of Calculus (Full Playlist)', channel: '3Blue1Brown', dur: 'Playlist', tags: 'math calculus series limits' },
+        { k: 'list', id: 'PLUl4u3cNGP61Oq3tWYp6V_F-5jb5L2iHb', title: 'MIT 6.006 Introduction to Algorithms', channel: 'MIT OpenCourseWare', dur: 'Playlist', tags: 'cs algorithms dsa data structures mit' },
+        { k: 'list', id: 'PLUl4u3cNGP63WbdFxL8giv4yhgdMGaZNA', title: 'MIT 6.0001 Intro to Computer Science & Python', channel: 'MIT OpenCourseWare', dur: 'Playlist', tags: 'cs python programming mit' },
+        { k: 'list', id: 'PL0o_zxa4K1BU6wPChjoeLxO_h8bJ4F2_V', title: 'General Physics Review & Problem Solving', channel: 'Organic Chemistry Tutor', dur: 'Playlist', tags: 'physics mechanics kinematics thermodynamics jee neet' },
+        { k: 'list', id: 'PL0o_zxa4K1BXP79Q_4b5e_t8F2_X8c1_a', title: 'Organic Chemistry Complete Lectures', channel: 'Organic Chemistry Tutor', dur: 'Playlist', tags: 'chemistry organic reactions jee neet' },
+        { k: 'list', id: 'PLxCzCOWd7aiFAN6I8CuViBuCdJgiOkT2Y', title: 'Database Management System (DBMS) Full Course', channel: 'Gate Smashers', dur: 'Playlist', tags: 'cs dbms sql gate engineering' },
+        { k: 'list', id: 'PLxCzCOWd7aiGz9donHRrE9I3Mwn6XdP8p', title: 'Operating System Full Course', channel: 'Gate Smashers', dur: 'Playlist', tags: 'cs operating system os gate engineering' }
+      ];
+      const ytState = {
+        apiKey: '',
+        dur: 'any',
+        sort: 'relevance',
+        query: '',
+        nextPageToken: '',
+        results: [],
+        cache: new Map(),
+        player: null,
+        apiLoading: false,
+        apiReady: false,
+        speed: 1,
+        theater: false,
+        tab: 'results',
+        currentMeta: null
+      };
       const ytNorm = (x) => String(x).toLowerCase().replace(/[^a-z0-9]/g, '');
       function ytTrusted(name) {
         const n = ytNorm(name);
         return YT_SHELF.map((c) => c[0]).concat(sh.trust).some((t) => { const x = ytNorm(t); return x === n || (x.length > 5 && n.includes(x)); });
       }
-      async function ytAuthor(url) {
+      function getYtApiKey() {
+        return (ytState.apiKey || DEFAULT_YT_API_KEY || '').trim();
+      }
+      function parseIsoDuration(iso) {
+        const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(String(iso || ''));
+        if (!m) return 0;
+        return (parseInt(m[1] || '0', 10) * 3600) + (parseInt(m[2] || '0', 10) * 60) + parseInt(m[3] || '0', 10);
+      }
+      function fmtSec(sec) {
+        sec = Math.max(0, Math.floor(Number(sec) || 0));
+        const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+        return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
+      }
+      function fmtViews(v) {
+        const n = Number(v) || 0;
+        if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M views';
+        if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K views';
+        return n > 0 ? n + ' views' : '';
+      }
+      function decodeEntities(str) {
+        const t = document.createElement('textarea');
+        t.innerHTML = String(str || '');
+        return t.value;
+      }
+      async function ytOembed(url) {
         try {
           const c = new AbortController(), tm = setTimeout(() => c.abort(), 6000);
           const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(url), { signal: c.signal });
-          clearTimeout(tm); if (!r.ok) return '';
-          return String((await r.json()).author_name || '');
-        } catch (_) { return ''; }
+          clearTimeout(tm); if (!r.ok) return null;
+          return await r.json();
+        } catch (_) { return null; }
+      }
+      async function ytAuthor(url) {
+        const d = await ytOembed(url);
+        return d ? String(d.author_name || '') : '';
       }
       function parseYt(v) {
-        if (/youtube\.com\/shorts\//i.test(v)) return { err: 'Shorts are blocked in the Study Player.' };
-        const vm = /(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(v);
-        const lm = /[?&]list=([\w-]{10,64})/.exec(v);
+        const s = String(v || '').trim();
+        if (/youtube\.com\/shorts\//i.test(s)) return { err: 'Shorts / Reels are blocked in YouTube Study Studio.' };
+        const vm = /(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(s);
+        const lm = /[?&]list=([\w-]{10,64})/.exec(s);
         if (vm) return { k: 'video', id: vm[1], url: 'https://www.youtube.com/watch?v=' + vm[1] };
         if (lm) return { k: 'list', id: lm[1], url: 'https://www.youtube.com/playlist?list=' + lm[1] };
-        return { err: 'That does not look like a YouTube video or playlist link.' };
+        return null;
       }
-      function setYt(k, id) { sh.yt = { k, id }; saveSh(); renderYt(); }
+      function ensureYtIframeApi(cb) {
+        if (window.YT && window.YT.Player) { ytState.apiReady = true; cb(); return; }
+        const prev = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => {
+          ytState.apiReady = true;
+          if (typeof prev === 'function') prev();
+          cb();
+        };
+        if (!ytState.apiLoading) {
+          ytState.apiLoading = true;
+          const sc = document.createElement('script');
+          sc.src = 'https://www.youtube.com/iframe_api';
+          sc.async = true;
+          document.head.appendChild(sc);
+        }
+      }
+      function updateYtNowPlayingUI() {
+        const titleEl = $s('ytNowTitle'), metaEl = $s('ytNowMeta'), linkEl = $s('ytWatchOriginLink');
+        if (!sh.yt) {
+          titleEl.textContent = 'Select a lecture or search any topic above';
+          metaEl.textContent = 'Distraction-free YouTube player • Shorts, comments & autoplay rabbit holes removed';
+          linkEl.classList.add('hidden');
+          return;
+        }
+        const m = ytState.currentMeta || {};
+        titleEl.textContent = m.title || (sh.yt.k === 'list' ? 'Study Playlist Loaded' : 'YouTube Lecture Loaded');
+        metaEl.textContent = [m.channel || 'YouTube', m.dur || '', m.views || ''].filter(Boolean).join(' • ');
+        linkEl.href = sh.yt.k === 'list' ? 'https://www.youtube.com/playlist?list=' + encodeURIComponent(sh.yt.id) : 'https://www.youtube.com/watch?v=' + encodeURIComponent(sh.yt.id);
+        linkEl.classList.remove('hidden');
+      }
+      function recordYtHistory(item) {
+        if (!item || !item.id) return;
+        sh.ytHistory = (Array.isArray(sh.ytHistory) ? sh.ytHistory : []).filter((x) => x.id !== item.id);
+        sh.ytHistory.unshift({ k: item.k, id: item.id, title: item.title || 'Lecture', channel: item.channel || 'YouTube', dur: item.dur || '', thumb: item.thumb || '' });
+        sh.ytHistory = sh.ytHistory.slice(0, 20);
+        saveSh();
+        renderYtQueueAndHistory();
+      }
+      function setYt(k, id, meta = null) {
+        sh.yt = { k, id };
+        ytState.currentMeta = meta || { k, id, title: k === 'list' ? 'Study Channel / Playlist' : 'Loading lecture...', channel: 'YouTube', dur: k === 'list' ? 'Playlist' : '' };
+        saveSh();
+        renderYt();
+        updateYtNowPlayingUI();
+        if (!meta || !meta.title) {
+          const url = k === 'list' ? 'https://www.youtube.com/playlist?list=' + id : 'https://www.youtube.com/watch?v=' + id;
+          ytOembed(url).then((d) => {
+            if (d && sh.yt && sh.yt.id === id) {
+              ytState.currentMeta = { k, id, title: d.title || 'YouTube Lecture', channel: d.author_name || 'YouTube', thumb: d.thumbnail_url || '', dur: k === 'list' ? 'Playlist' : '' };
+              updateYtNowPlayingUI();
+              recordYtHistory(ytState.currentMeta);
+            }
+          });
+        } else {
+          recordYtHistory({ k, id, title: meta.title, channel: meta.channel, dur: meta.dur || '', thumb: meta.thumb || '' });
+        }
+        renderYtNotes();
+      }
+      function playNextInQueue() {
+        if (!Array.isArray(sh.ytQueue) || !sh.ytQueue.length) return;
+        const next = sh.ytQueue.shift();
+        saveSh();
+        renderYtQueueAndHistory();
+        if (next) {
+          setYt(next.k || 'video', next.id, next);
+          showToast('Playing next in queue: ' + (next.title || 'Lecture'));
+        }
+      }
       function renderShelf() {
         const g = $s('shYtShelf'); g.replaceChildren();
         YT_SHELF.forEach(([n, cid]) => {
           const id = 'UULF' + cid.slice(2), on = !!(sh.yt && sh.yt.id === id);
-          const b = mk('button', 'btn-pop glass-pill rounded-full px-2.5 py-1 text-[11px] font-semibold' + (on ? ' !border-cyan-400/60 text-cyan-200' : ''), n);
-          b.onclick = () => setYt('list', id); g.appendChild(b);
+          const b = mk('button', 'btn-pop glass-pill rounded-full px-2.5 py-1 text-[10.5px] font-semibold' + (on ? ' !border-cyan-400/60 text-cyan-200' : ''), n);
+          b.onclick = () => setYt('list', id, { k: 'list', id, title: n + ' — Long-Form Uploads (No Shorts)', channel: n, dur: 'Channel' });
+          g.appendChild(b);
         });
         const t = $s('shYtTrusted'); t.replaceChildren();
         sh.trust.forEach((n) => {
@@ -5834,19 +6136,293 @@
           x.onclick = () => { if (!canEdit()) return; sh.trust = sh.trust.filter((y) => y !== n); saveSh(); renderShelf(); };
           ch.append(mk('span', '', '✓ ' + n), x); t.appendChild(ch);
         });
-        $s('shYtEdu').textContent = sh.ytEdu ? 'Educational only: ON' : 'Educational only: off';
+        const eduBtn = $s('shYtEdu');
+        eduBtn.textContent = sh.ytEdu ? 'Educational only: ON' : 'Educational only: off';
+        eduBtn.classList.toggle('active', !!sh.ytEdu);
+        const badge = $s('ytApiBadge');
+        if (badge) {
+          const hasKey = !!getYtApiKey();
+          badge.textContent = hasKey ? 'API v3 Live' : 'Curated Mode';
+          badge.className = hasKey
+            ? 'px-2 py-0.5 rounded-full text-[9.5px] font-mono bg-emerald-500/20 text-emerald-200 border border-emerald-400/35'
+            : 'px-2 py-0.5 rounded-full text-[9.5px] font-mono bg-amber-500/20 text-amber-200 border border-amber-400/30';
+        }
       }
       function renderYt() {
         renderShelf();
         const box = $s('shYt'); box.replaceChildren();
-        if (!sh.yt) { box.appendChild(mk('div', 'text-xs text-zinc-400 p-6 text-center', 'Pick a study channel below or paste a lecture link.')); return; }
-        const base = 'https://www.youtube-nocookie.com/embed/', q = 'rel=0&modestbranding=1&iv_load_policy=3&playsinline=1';
-        const f = mk('iframe', 'w-full h-full');
-        f.src = sh.yt.k === 'list' ? base + 'videoseries?list=' + sh.yt.id + '&' + q : base + sh.yt.id + '?' + q;
-        f.allow = 'fullscreen; encrypted-media; picture-in-picture'; f.setAttribute('allowfullscreen', '');
-        f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
-        f.referrerPolicy = 'strict-origin-when-cross-origin'; f.title = 'Study player';
-        box.appendChild(f);
+        if (ytState.player && typeof ytState.player.destroy === 'function') {
+          try { ytState.player.destroy(); } catch (_) {}
+        }
+        ytState.player = null;
+        if (!sh.yt) {
+          const empty = mk('div', 'text-center p-6 flex flex-col items-center gap-2');
+          empty.append(
+            mk('div', 'text-2xl', '🎓'),
+            mk('div', 'text-xs font-bold text-white', 'Distraction-Free YouTube Study Studio'),
+            mk('div', 'text-[11px] text-zinc-400 max-w-sm', 'Search any topic above, pick a trusted study channel below, or paste a lecture link. Shorts & Reels are automatically filtered out.')
+          );
+          box.appendChild(empty);
+          return;
+        }
+        const host = mk('div', 'w-full h-full');
+        host.id = 'ytPlayerMount';
+        box.appendChild(host);
+        const isHttpsOrigin = window.location.protocol === 'https:' && window.location.origin && window.location.origin !== 'null';
+        const base = 'https://www.youtube-nocookie.com/embed/';
+        const qp = new URLSearchParams({ rel: '0', iv_load_policy: '3', playsinline: '1' });
+        if (isHttpsOrigin) {
+          qp.set('enablejsapi', '1');
+          qp.set('origin', window.location.origin);
+          qp.set('widget_referrer', window.location.href);
+        }
+        const f = mk('iframe', 'w-full h-full border-0');
+        f.id = 'ytPlayerFrame';
+        f.src = sh.yt.k === 'list'
+          ? base + 'videoseries?list=' + encodeURIComponent(sh.yt.id) + '&' + qp.toString()
+          : base + encodeURIComponent(sh.yt.id) + '?' + qp.toString();
+        f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        f.setAttribute('allowfullscreen', '');
+        f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        f.referrerPolicy = 'strict-origin-when-cross-origin';
+        f.title = 'Study player';
+        host.appendChild(f);
+        const envHint = $s('ytOriginHint');
+        if (envHint) {
+          const inPreviewOrFile = !isHttpsOrigin || (() => { try { return window.self !== window.top; } catch (_) { return true; } })();
+          envHint.classList.toggle('hidden', !inPreviewOrFile);
+        }
+        if (isHttpsOrigin) {
+          ensureYtIframeApi(() => {
+            try {
+              if (!$s('ytPlayerFrame')) return;
+              ytState.player = new window.YT.Player('ytPlayerFrame', {
+                events: {
+                  onReady: (ev) => {
+                    try { if (ytState.speed !== 1) ev.target.setPlaybackRate(ytState.speed); } catch (_) {}
+                  },
+                  onStateChange: (ev) => {
+                    if (window.YT && ev.data === window.YT.PlayerState.ENDED) playNextInQueue();
+                  }
+                }
+              });
+            } catch (_) {}
+          });
+        }
+      }
+      function renderYtResults() {
+        const list = $s('ytResultsList'), status = $s('ytResultsStatus'), moreBtn = $s('ytLoadMoreBtn');
+        list.replaceChildren();
+        const items = ytState.results.length ? ytState.results : YT_CURATED_CATALOG;
+        if (!ytState.results.length && !ytState.query) {
+          status.textContent = getYtApiKey()
+            ? 'API v3 ready — search any topic above (Shorts blocked) or pick a curated lecture below:'
+            : 'Curated Study Library — paste any YouTube URL above, or click API Key to unlock live search across all of YouTube:';
+        }
+        if (!items.length) {
+          list.appendChild(mk('div', 'text-xs text-zinc-400 text-center py-6', 'No non-Short lectures matched. Try another query or toggle Educational only off.'));
+        }
+        items.forEach((item) => {
+          const card = mk('div', 'yt-res-card');
+          const thumbWrap = mk('div', 'yt-thumb');
+          const img = mk('img', '');
+          img.alt = item.title || 'Lecture thumbnail';
+          img.loading = 'lazy';
+          img.src = item.thumb || (item.k === 'video' ? `https://i.ytimg.com/vi/${encodeURIComponent(item.id)}/mqdefault.jpg` : 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="#0f172a"/><text x="80" y="50" text-anchor="middle" fill="#67e8f9" font-size="13" font-family="sans-serif" font-weight="bold">PLAYLIST</text></svg>'));
+          thumbWrap.appendChild(img);
+          if (item.dur) thumbWrap.appendChild(mk('span', 'yt-dur', item.dur));
+          const info = mk('div', 'min-w-0 flex-1 flex flex-col justify-between gap-1');
+          const tEl = mk('div', 'text-[11px] font-bold text-white leading-snug line-clamp-2', item.title || 'Lecture');
+          const sub = mk('div', 'text-[10px] text-zinc-400 truncate', [item.channel, item.views].filter(Boolean).join(' • '));
+          const acts = mk('div', 'flex items-center gap-1 pt-0.5');
+          const playB = mk('button', 'btn-pop sh-btn !py-0.5 !px-2 !text-[10px]', '▶ Play');
+          playB.onclick = (e) => { e.stopPropagation(); setYt(item.k || 'video', item.id, item); };
+          const qB = mk('button', 'btn-pop sh-ghost !py-0.5 !px-2 !text-[10px]', '+ Queue');
+          qB.onclick = (e) => { e.stopPropagation(); addToYtQueue(item); };
+          acts.append(playB, qB);
+          info.append(tEl, sub, acts);
+          card.append(thumbWrap, info);
+          card.onclick = () => setYt(item.k || 'video', item.id, item);
+          list.appendChild(card);
+        });
+        moreBtn.classList.toggle('hidden', !ytState.nextPageToken);
+      }
+      function addToYtQueue(item) {
+        if (!item || !item.id) return;
+        sh.ytQueue = Array.isArray(sh.ytQueue) ? sh.ytQueue : [];
+        if (sh.ytQueue.some((x) => x.id === item.id)) { showToast('Already in Study Queue'); return; }
+        sh.ytQueue.push({ k: item.k || 'video', id: item.id, title: item.title || 'Lecture', channel: item.channel || 'YouTube', dur: item.dur || '', thumb: item.thumb || '' });
+        saveSh();
+        renderYtQueueAndHistory();
+        showToast('Added to Study Queue');
+      }
+      function renderYtQueueAndHistory() {
+        const qList = $s('ytQueueList'), hList = $s('ytHistoryList'), qCnt = $s('ytQueueCount');
+        const q = Array.isArray(sh.ytQueue) ? sh.ytQueue : [];
+        const h = Array.isArray(sh.ytHistory) ? sh.ytHistory : [];
+        if (qCnt) qCnt.textContent = String(q.length);
+        qList.replaceChildren();
+        if (!q.length) qList.appendChild(mk('div', 'text-[11px] text-zinc-500 px-1 py-2', 'Queue is empty. Tap "+ Queue" on any lecture to line up distraction-free study sessions.'));
+        q.forEach((item, idx) => {
+          const row = mk('div', 'glass-pill rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2');
+          const left = mk('div', 'min-w-0 flex-1 cursor-pointer');
+          left.append(mk('div', 'text-[11px] font-semibold text-white truncate', (idx + 1) + '. ' + item.title), mk('div', 'text-[9.5px] text-zinc-400 truncate', item.channel));
+          left.onclick = () => { sh.ytQueue.splice(idx, 1); saveSh(); renderYtQueueAndHistory(); setYt(item.k || 'video', item.id, item); };
+          const rm = mk('button', 'btn-pop text-zinc-400 hover:text-rose-300 text-xs px-1', '✕');
+          rm.onclick = () => { sh.ytQueue.splice(idx, 1); saveSh(); renderYtQueueAndHistory(); };
+          row.append(left, rm);
+          qList.appendChild(row);
+        });
+        hList.replaceChildren();
+        if (!h.length) hList.appendChild(mk('div', 'text-[11px] text-zinc-500 px-1 py-2', 'No watched lectures yet.'));
+        h.forEach((item) => {
+          const row = mk('button', 'btn-pop w-full text-left glass-pill rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2');
+          const left = mk('div', 'min-w-0 flex-1');
+          left.append(mk('div', 'text-[11px] font-semibold text-zinc-100 truncate', item.title), mk('div', 'text-[9.5px] text-zinc-400 truncate', item.channel));
+          row.append(left, mk('span', 'text-[10px] text-cyan-300 shrink-0', '▶'));
+          row.onclick = () => setYt(item.k || 'video', item.id, item);
+          hList.appendChild(row);
+        });
+      }
+      function getActiveYtKey() {
+        return sh.yt ? (sh.yt.k + ':' + sh.yt.id) : 'general';
+      }
+      function getCurrentPlayerSec() {
+        try {
+          if (ytState.player && typeof ytState.player.getCurrentTime === 'function') {
+            return Math.floor(ytState.player.getCurrentTime() || 0);
+          }
+        } catch (_) {}
+        return 0;
+      }
+      function renderYtNotes() {
+        const list = $s('ytNotesList'), cnt = $s('ytNotesCount');
+        const all = (sh.ytNotes && typeof sh.ytNotes === 'object') ? sh.ytNotes : {};
+        const key = getActiveYtKey();
+        const notes = Array.isArray(all[key]) ? all[key] : [];
+        if (cnt) cnt.textContent = String(notes.length);
+        list.replaceChildren();
+        if (!notes.length) {
+          list.appendChild(mk('div', 'text-[11px] text-zinc-500 px-1 py-4 text-center', 'No timestamp notes for this lecture yet. Press "+ Note Stamp" while watching to bookmark key explanations.'));
+          return;
+        }
+        notes.forEach((n, idx) => {
+          const row = mk('div', 'glass-pill rounded-xl px-2.5 py-1.5 flex items-start justify-between gap-2');
+          const left = mk('div', 'min-w-0 flex-1 flex items-start gap-2');
+          const stamp = mk('button', 'btn-pop shrink-0 px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 font-mono text-[10px] text-cyan-200', fmtSec(n.sec));
+          stamp.onclick = () => {
+            try { if (ytState.player && typeof ytState.player.seekTo === 'function') ytState.player.seekTo(n.sec, true); } catch (_) {}
+          };
+          left.append(stamp, mk('span', 'text-[11px] text-zinc-100 break-words leading-snug', n.text));
+          const del = mk('button', 'btn-pop text-zinc-400 hover:text-rose-300 text-xs shrink-0', '✕');
+          del.onclick = () => { all[key].splice(idx, 1); sh.ytNotes = all; saveSh(); renderYtNotes(); };
+          row.append(left, del);
+          list.appendChild(row);
+        });
+      }
+      function addYtNote(rawText) {
+        const text = String(rawText || '').trim().slice(0, 400);
+        if (!text) return;
+        const sec = getCurrentPlayerSec();
+        const key = getActiveYtKey();
+        sh.ytNotes = (sh.ytNotes && typeof sh.ytNotes === 'object') ? sh.ytNotes : {};
+        if (!Array.isArray(sh.ytNotes[key])) sh.ytNotes[key] = [];
+        sh.ytNotes[key].unshift({ sec, text, at: Date.now() });
+        saveSh();
+        renderYtNotes();
+      }
+      async function searchYouTubeLectures(query, pageToken = '') {
+        const q = String(query || '').trim();
+        ytState.query = q;
+        const status = $s('ytResultsStatus');
+        if (!q) {
+          ytState.results = [];
+          ytState.nextPageToken = '';
+          renderYtResults();
+          return;
+        }
+        const apiKey = getYtApiKey();
+        if (!apiKey) {
+          const ql = q.toLowerCase();
+          const localHits = YT_CURATED_CATALOG.filter((c) => (c.title + ' ' + c.channel + ' ' + c.tags).toLowerCase().includes(ql));
+          ytState.results = localHits;
+          ytState.nextPageToken = '';
+          status.textContent = localHits.length
+            ? `Found ${localHits.length} curated match(es) for "${q}". Add a free API key above to search all of YouTube.`
+            : `No curated match for "${q}". Tap "API Key" above to enable live YouTube search (free 100 searches/day), or paste any lecture URL.`;
+          renderYtResults();
+          return;
+        }
+        const cacheKey = [q.toLowerCase(), ytState.dur, ytState.sort, sh.ytEdu ? 'edu' : 'all', pageToken].join('|');
+        if (!pageToken && ytState.cache.has(cacheKey)) {
+          const cached = ytState.cache.get(cacheKey);
+          ytState.results = cached.items;
+          ytState.nextPageToken = cached.nextPageToken;
+          status.textContent = `Showing ${cached.items.length} non-Short results for "${q}" (cached — 0 quota used)`;
+          renderYtResults();
+          return;
+        }
+        status.textContent = `Searching YouTube for "${q}" (filtering out Shorts/Reels)...`;
+        try {
+          const params = new URLSearchParams({
+            part: 'snippet',
+            q,
+            type: 'video',
+            videoEmbeddable: 'true',
+            safeSearch: 'strict',
+            maxResults: '12',
+            order: ytState.sort,
+            key: apiKey
+          });
+          if (ytState.dur === 'medium' || ytState.dur === 'long') params.set('videoDuration', ytState.dur);
+          if (sh.ytEdu) params.set('videoCategoryId', '27');
+          if (pageToken) params.set('pageToken', pageToken);
+          const sRes = await fetch('https://www.googleapis.com/youtube/v3/search?' + params.toString());
+          const sJson = await sRes.json();
+          if (!sRes.ok || sJson.error) {
+            const msg = sJson.error && sJson.error.message ? sJson.error.message : ('HTTP ' + sRes.status);
+            status.textContent = 'YouTube API error: ' + msg;
+            showToast('YouTube API error — check your API key or daily quota');
+            return;
+          }
+          const rawItems = Array.isArray(sJson.items) ? sJson.items : [];
+          const ids = rawItems.map((it) => it.id && it.id.videoId).filter(Boolean);
+          let detailMap = {};
+          if (ids.length) {
+            const vParams = new URLSearchParams({ part: 'contentDetails,statistics', id: ids.join(','), key: apiKey });
+            const vRes = await fetch('https://www.googleapis.com/youtube/v3/videos?' + vParams.toString());
+            if (vRes.ok) {
+              const vJson = await vRes.json();
+              (vJson.items || []).forEach((v) => { detailMap[v.id] = v; });
+            }
+          }
+          const cleaned = rawItems.map((it) => {
+            const vid = it.id && it.id.videoId;
+            if (!vid) return null;
+            const sn = it.snippet || {};
+            const det = detailMap[vid];
+            const sec = det && det.contentDetails ? parseIsoDuration(det.contentDetails.duration) : 0;
+            const title = decodeEntities(sn.title || 'Lecture');
+            // Strict Shorts / Reels filter: drop <= 61s videos and #shorts tagged clips
+            if ((sec > 0 && sec <= 61) || /#shorts?/i.test(title)) return null;
+            return {
+              k: 'video',
+              id: vid,
+              title,
+              channel: decodeEntities(sn.channelTitle || 'YouTube'),
+              dur: sec > 0 ? fmtSec(sec) : '',
+              views: det && det.statistics ? fmtViews(det.statistics.viewCount) : '',
+              thumb: (sn.thumbnails && (sn.thumbnails.medium || sn.thumbnails.default) && (sn.thumbnails.medium || sn.thumbnails.default).url) || ''
+            };
+          }).filter(Boolean);
+          ytState.results = pageToken ? ytState.results.concat(cleaned) : cleaned;
+          ytState.nextPageToken = sJson.nextPageToken || '';
+          if (!pageToken) ytState.cache.set(cacheKey, { items: cleaned, nextPageToken: ytState.nextPageToken });
+          status.textContent = `Showing ${ytState.results.length} distraction-free lectures for "${q}" (Shorts blocked)`;
+          renderYtResults();
+        } catch (_) {
+          status.textContent = 'Could not reach YouTube Data API. Check your internet connection or API key.';
+        }
       }
       function downloadText(name, text) {
         const a = mk('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name;
@@ -5939,26 +6515,139 @@
         });
         $s('shExamName').value = sh.exam.name || ''; $s('shExamDate').value = sh.exam.date || '';
         $s('shExamSave').onclick = () => { const d = $s('shExamDate').value; sh.exam = { name: $s('shExamName').value.trim().slice(0, 40), date: /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '', setAt: Date.now() }; saveSh(); renderExam(); };
-        $s('shYtLoad').onclick = async () => {
-          const r = parseYt($s('shYtUrl').value);
-          if (r.err) { showToast(r.err); return; }
-          if (sh.ytEdu) {
-            const au = await ytAuthor(r.url);
-            if (!au) { showToast('Could not verify the channel. Check the link and your connection.'); return; }
-            if (!ytTrusted(au)) { showToast('"' + au + '" is not a trusted study channel. Use Trust channel first.'); return; }
-          }
-          setYt(r.k, r.id);
+        ytState.apiKey = safeStore.get('sp_yt_api_key', '');
+        const ytApiIn = $s('ytApiKeyInput');
+        if (ytApiIn) ytApiIn.value = ytState.apiKey;
+        $s('shToYtBtn').onclick = toP3;
+        $s('ytToTopBtn').onclick = toP1;
+        $s('ytTimerToggle3').onclick = () => { if (state.timer.running) pauseTimer(false); else startTimer(); };
+        $s('ytTheaterBtn').onclick = () => {
+          ytState.theater = !ytState.theater;
+          $s('shYtMain').classList.toggle('yt-theater', ytState.theater);
+          $s('ytTheaterBtn').textContent = ytState.theater ? 'Exit Theater' : 'Theater';
         };
+        $s('ytApiSetupBtn').onclick = () => { $s('ytApiDrawer').classList.toggle('hidden'); };
+        $s('ytApiKeySave').onclick = () => {
+          ytState.apiKey = $s('ytApiKeyInput').value.trim();
+          safeStore.set('sp_yt_api_key', ytState.apiKey);
+          ytState.cache.clear();
+          $s('ytApiDrawer').classList.add('hidden');
+          renderShelf();
+          renderYtResults();
+          showToast(ytState.apiKey ? 'YouTube Data API v3 key saved! Search anything now.' : 'API key cleared.');
+        };
+        $s('ytApiKeyClear').onclick = () => {
+          ytState.apiKey = '';
+          $s('ytApiKeyInput').value = '';
+          safeStore.set('sp_yt_api_key', '');
+          ytState.cache.clear();
+          renderShelf();
+          renderYtResults();
+          showToast('API key removed (Curated Mode active)');
+        };
+        const handleYtSearchOrLoad = async () => {
+          const val = $s('shYtUrl').value.trim();
+          if (!val) { searchYouTubeLectures(''); return; }
+          const r = parseYt(val);
+          if (r && r.err) { showToast(r.err); return; }
+          if (r) {
+            if (sh.ytEdu) {
+              const au = await ytAuthor(r.url);
+              if (!au) { showToast('Could not verify the channel. Check the link and your connection.'); return; }
+              if (!ytTrusted(au)) { showToast('"' + au + '" is not a trusted study channel. Use Trust channel first.'); return; }
+            }
+            setYt(r.k, r.id);
+          } else {
+            if (ytState.theater) {
+              ytState.theater = false;
+              $s('shYtMain').classList.remove('yt-theater');
+              $s('ytTheaterBtn').textContent = 'Theater';
+            }
+            setYtTab('results');
+            searchYouTubeLectures(val);
+          }
+        };
+        $s('shYtLoad').onclick = handleYtSearchOrLoad;
+        $s('shYtUrl').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleYtSearchOrLoad(); });
         $s('shYtTrust').onclick = async () => {
           if (!canEdit()) return;
-          const r = parseYt($s('shYtUrl').value);
-          if (r.err) { showToast(r.err); return; }
-          const au = await ytAuthor(r.url);
+          const raw = $s('shYtUrl').value.trim();
+          const r = parseYt(raw);
+          let au = '';
+          if (r && r.err) { showToast(r.err); return; }
+          if (r) {
+            au = await ytAuthor(r.url);
+          } else if (ytState.currentMeta && ytState.currentMeta.channel && ytState.currentMeta.channel !== 'YouTube') {
+            au = ytState.currentMeta.channel;
+          } else {
+            showToast('Play a lecture or paste a YouTube link first to trust its channel.');
+            return;
+          }
           if (!au) { showToast('Could not read that channel. Check the link and your connection.'); return; }
           if (!ytTrusted(au)) { sh.trust.push(au.slice(0, 80)); sh.trust = sh.trust.slice(-50); saveSh(); renderShelf(); }
           showToast('Trusted channel: ' + au);
         };
-        $s('shYtEdu').onclick = () => { if (!canEdit()) return; sh.ytEdu = !sh.ytEdu; saveSh(); renderShelf(); };
+        $s('shYtEdu').onclick = () => {
+          if (!canEdit()) return;
+          sh.ytEdu = !sh.ytEdu;
+          saveSh();
+          renderShelf();
+          if (ytState.query) searchYouTubeLectures(ytState.query);
+        };
+        document.querySelectorAll('[data-yt-dur]').forEach((b) => {
+          b.onclick = () => {
+            ytState.dur = b.dataset.ytDur;
+            document.querySelectorAll('[data-yt-dur]').forEach((x) => x.classList.toggle('active', x === b));
+            if (ytState.query) searchYouTubeLectures(ytState.query);
+          };
+        });
+        $s('ytSortSelect').addEventListener('change', (e) => {
+          ytState.sort = e.target.value;
+          if (ytState.query) searchYouTubeLectures(ytState.query);
+        });
+        document.querySelectorAll('[data-yt-speed]').forEach((b) => {
+          b.onclick = () => {
+            ytState.speed = parseFloat(b.dataset.ytSpeed) || 1;
+            document.querySelectorAll('[data-yt-speed]').forEach((x) => x.classList.toggle('active', x === b));
+            try { if (ytState.player && typeof ytState.player.setPlaybackRate === 'function') ytState.player.setPlaybackRate(ytState.speed); } catch (_) {}
+            showToast('Playback speed: ' + ytState.speed + 'x');
+          };
+        });
+        const setYtTab = (tab) => {
+          ytState.tab = tab;
+          document.querySelectorAll('[data-yt-tab]').forEach((x) => x.classList.toggle('active', x.dataset.ytTab === tab));
+          $s('ytTabResults').classList.toggle('hidden', tab !== 'results');
+          $s('ytTabQueue').classList.toggle('hidden', tab !== 'queue');
+          $s('ytTabNotes').classList.toggle('hidden', tab !== 'notes');
+        };
+        document.querySelectorAll('[data-yt-tab]').forEach((b) => { b.onclick = () => setYtTab(b.dataset.ytTab); });
+        $s('ytLoadMoreBtn').onclick = () => { if (ytState.query && ytState.nextPageToken) searchYouTubeLectures(ytState.query, ytState.nextPageToken); };
+        $s('ytQueueCurrentBtn').onclick = () => {
+          if (!sh.yt) { showToast('Play a lecture first'); return; }
+          addToYtQueue(ytState.currentMeta || { k: sh.yt.k, id: sh.yt.id, title: 'Saved Lecture', channel: 'YouTube' });
+        };
+        $s('ytClearQueueBtn').onclick = () => { sh.ytQueue = []; saveSh(); renderYtQueueAndHistory(); showToast('Study Queue cleared'); };
+        $s('ytStampQuickBtn').onclick = () => {
+          setYtTab('notes');
+          const inp = $s('ytNoteInput');
+          if (inp.value.trim()) { addYtNote(inp.value); inp.value = ''; }
+          else { inp.focus(); showToast('Stamped at ' + fmtSec(getCurrentPlayerSec()) + ' — type your note & press Enter'); }
+        };
+        const submitNote = () => { const inp = $s('ytNoteInput'); if (!inp.value.trim()) return; addYtNote(inp.value); inp.value = ''; };
+        $s('ytNoteAddBtn').onclick = submitNote;
+        $s('ytNoteInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitNote(); });
+        $s('ytNotesExportBtn').onclick = () => {
+          const key = getActiveYtKey();
+          const notes = (sh.ytNotes && sh.ytNotes[key]) || [];
+          if (!notes.length) { showToast('No notes to export for this lecture'); return; }
+          const header = '# ' + ((ytState.currentMeta && ytState.currentMeta.title) || 'Lecture Notes') + '\n\n';
+          const body = notes.slice().reverse().map((n) => `[${fmtSec(n.sec)}] ${n.text}`).join('\n');
+          downloadText('studypeak-lecture-notes.txt', header + body + '\n');
+        };
+        renderYtResults();
+        renderYtQueueAndHistory();
+        renderYtNotes();
+        updateYtNowPlayingUI();
         $s('shWin').onclick = () => hostsScript('win'); $s('shMac').onclick = () => hostsScript('mac');
         const nt = $s('shNotes'); nt.value = sh.notes || ''; let nTimer = null;
         nt.addEventListener('input', () => { clearTimeout(nTimer); nTimer = setTimeout(() => { sh.notes = nt.value.slice(0, 5000); saveSh(); }, 400); });
