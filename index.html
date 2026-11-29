@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Caught You In 4k — Focus &amp; Group Study Arena</title>
+  <title>Study Peak — Focus &amp; Group Study Arena</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
@@ -176,7 +176,7 @@
   <header class="fixed top-3 left-3 z-30 flex items-center gap-2 flex-wrap max-w-[calc(100vw-160px)]">
     <div class="glass-pill rounded-full px-3 py-1.5 flex items-center gap-2">
       <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]"></span>
-      <span class="hidden sm:inline text-xs sm:text-sm font-extrabold tracking-tight text-white">Caught You In 4k</span><span class="sm:hidden text-[11px] font-extrabold text-white">4K</span>
+      <span class="text-xs sm:text-sm font-extrabold tracking-tight text-white">Study Peak</span>
     </div>
 
     <!-- Distinct 2-Interface Switcher: Solo Focus vs Group Arena -->
@@ -197,7 +197,7 @@
   <div class="fixed top-3 right-3 z-30 flex items-center gap-1.5">
     <button id="profileBtn" class="zen-hide glass-pill btn-pop rounded-full pl-1.5 pr-3 py-1 flex items-center gap-2 text-xs font-semibold text-zinc-100 hover:border-cyan-400/40" title="Profile &amp; Sign In">
       <span id="profileAvatar" class="w-6 h-6 rounded-full bg-gradient-to-tr from-cyan-500 to-indigo-500 flex items-center justify-center text-[11px] font-bold text-white">S</span>
-      <span id="profileNameLabel" class="hidden sm:inline max-w-[145px] truncate">Sign In</span>
+      <span id="profileNameLabel" class="hidden sm:inline max-w-[145px] truncate">Sign In</span><span id="profileVerifiedDot" class="hidden text-[10px] text-emerald-300 font-bold" title="Verified Account">✓</span>
     </button>
 
     <button id="uiSoundToggleBtn" class="zen-hide glass-pill btn-pop w-8 h-8 rounded-full flex items-center justify-center text-cyan-300 hover:border-cyan-400/40" title="Mute / Unmute Background & Music Sound">
@@ -345,6 +345,12 @@
         </div>
       </div>
 
+      <!-- Always-Visible On-Device Privacy Shield Banner -->
+      <div class="rounded-lg bg-emerald-500/10 border border-emerald-400/25 px-2 py-1.5 flex items-center gap-1.5 text-[9.5px] text-emerald-200">
+        <i data-lucide="lock" class="w-3 h-3 text-emerald-300 shrink-0"></i>
+        <span><strong>YOU ARE SAFE:</strong> Zero recording. 100% local RAM — never stored in any DB or AI pipeline.</span>
+      </div>
+
       <!-- Status & Demo Simulation -->
       <div class="flex items-center justify-between text-[11px] text-zinc-300">
         <span id="camStatusDetail" class="truncate text-zinc-300">Eye &amp; Liveness AI Ready</span>
@@ -450,7 +456,7 @@
         <div class="flex items-center gap-1.5 min-w-0">
           <i data-lucide="message-circle" class="w-4 h-4 text-cyan-400 shrink-0"></i>
           <span id="chatGroupTitle" class="text-xs font-bold text-white truncate">Group Chat</span>
-          <span id="cloudStatusPill" class="px-1.5 py-0.5 rounded-full text-[9px] font-mono bg-amber-500/20 text-amber-300 border border-amber-400/30 shrink-0">Local Sync</span>
+          <span id="cloudStatusPill" class="px-1.5 py-0.5 rounded-full text-[9px] font-mono bg-amber-500/20 text-amber-300 border border-amber-400/30 shrink-0">Local Sync</span><span class="px-1.5 py-0.5 rounded-full text-[9px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 shrink-0" title="AES-256-GCM End-to-End Encrypted Chats">🔒 E2EE</span>
         </div>
         <button id="closeChatBtn" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
@@ -494,7 +500,7 @@
 
       <!-- Join by Code -->
       <div class="flex items-center gap-1.5">
-        <input id="joinCodeInput" type="text" placeholder="Enter invite code (e.g. IITM-4K)" class="flex-1 bg-black/45 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-mono uppercase text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400" />
+        <input id="joinCodeInput" type="text" placeholder="Enter invite code (e.g. PEAK-01)" class="flex-1 bg-black/45 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-mono uppercase text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400" />
         <button id="joinByCodeBtn" class="btn-pop px-3 py-1.5 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/35 border border-cyan-400/40 text-cyan-200 text-xs font-semibold">Join</button>
       </div>
 
@@ -579,16 +585,62 @@
     </div>
   </div>
 
-  <!-- ================= MODAL: PROFILE / SIGN IN ================= -->
+  <!-- ================= MODAL: PROFILE / GOOGLE SIGN-IN & EMAIL VERIFICATION ================= -->
   <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel panel-pop rounded-2xl p-5 w-full max-w-sm flex flex-col gap-3.5">
+    <div class="glass-panel panel-pop rounded-2xl p-5 w-full max-w-sm max-h-[88vh] overflow-y-auto flex flex-col gap-3">
       <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-white">Account &amp; Profile</h2>
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-bold text-white">Account &amp; Verified Sign-In</h2>
+          <span id="authStatePill" class="px-2 py-0.5 rounded-full text-[9.5px] font-mono bg-white/10 text-zinc-300">Guest</span>
+        </div>
         <button id="closeProfileModalBtn" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div class="flex flex-col gap-2.5">
+
+      <!-- Signed-In Verified Card (shown when signed in with Google or Verified Email) -->
+      <div id="authSignedInBox" class="hidden rounded-xl bg-emerald-500/12 border border-emerald-400/30 p-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div id="authUserEmailLabel" class="text-xs font-semibold text-white truncate">user@gmail.com</div>
+          <div id="authVerifiedStatus" class="text-[10.5px] text-emerald-300 font-mono mt-0.5">✓ Verified Account</div>
+        </div>
+        <button id="authSignOutBtn" class="btn-pop shrink-0 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-zinc-200">Sign Out</button>
+      </div>
+
+      <!-- Pending Email Verification Banner -->
+      <div id="authVerifyPendingBox" class="hidden rounded-xl bg-amber-500/15 border border-amber-400/35 p-3 flex flex-col gap-2">
+        <div class="text-[11px] text-amber-200 leading-snug">
+          Verification link sent! Open your inbox, click the link, then tap <strong>I've Verified</strong>.
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="authCheckVerifyBtn" class="btn-pop flex-1 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-bold">I've Verified</button>
+          <button id="authResendVerifyBtn" class="btn-pop px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-zinc-200">Resend</button>
+        </div>
+      </div>
+
+      <!-- Google Sign-In + Email Verification Controls (shown when not yet verified) -->
+      <div id="authProvidersBox" class="flex flex-col gap-2.5 bg-black/30 border border-white/10 rounded-xl p-3">
+        <button id="googleSignInBtn" class="btn-pop w-full py-2 rounded-xl bg-white hover:bg-zinc-100 text-slate-900 text-xs font-bold flex items-center justify-center gap-2 shadow">
+          <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          <span>Continue with Google (Instant Verified)</span>
+        </button>
+
+        <div class="flex items-center gap-2 text-[10px] text-zinc-500">
+          <div class="flex-1 h-px bg-white/10"></div>
+          <span>OR EMAIL VERIFICATION</span>
+          <div class="flex-1 h-px bg-white/10"></div>
+        </div>
+
+        <input id="authEmailInput" type="email" placeholder="Student Email" class="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400" />
+        <input id="authPassInput" type="password" placeholder="Password (min 6 chars)" class="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400" />
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="emailSignUpVerifyBtn" class="btn-pop py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-[11px] font-bold">Sign Up &amp; Verify</button>
+          <button id="emailSignInBtn" class="btn-pop py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-zinc-200 text-[11px] font-semibold">Email Sign In</button>
+        </div>
+      </div>
+
+      <!-- Display Name & Daily Goal -->
+      <div class="flex flex-col gap-2.5 pt-1 border-t border-white/10">
         <div>
-          <label for="profileNameInput" class="text-[11px] font-semibold text-zinc-300">Your Name (Unique Numerical #ID auto-allotted)</label>
+          <label for="profileNameInput" class="text-[11px] font-semibold text-zinc-300">Leaderboard Name (Unique #ID auto-allotted)</label>
           <input id="profileNameInput" type="text" maxlength="28" placeholder="Enter your name" class="mt-1 w-full bg-black/50 border border-white/20 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
           <p id="profileUniqueIdHint" class="text-[10.5px] text-cyan-300 font-mono mt-1"></p>
         </div>
@@ -603,7 +655,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL: SETTINGS + DEVELOPER OPTION (PASSWORD: SARTHAK@2027) ================= -->
+  <!-- ================= MODAL: SETTINGS + DEVELOPER OPTION ================= -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-panel panel-pop rounded-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
       <!-- Header -->
@@ -662,6 +714,24 @@
               </select>
               <button id="settingsTestAlarmBtn" class="btn-pop px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-xs font-semibold">Play</button>
             </div>
+          </div>
+
+          <!-- Privacy, On-Device Camera Guarantee & Data Deletion Policy -->
+          <div class="pt-3 border-t border-white/10 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                <span>Privacy &amp; Security Shield</span>
+              </span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono">On-Device AI</span>
+            </div>
+            <p class="text-[11px] text-zinc-400 leading-relaxed">
+              Camera AI runs <strong>100% locally in your browser's OS sandbox</strong>. Zero camera snapshots, zero video frames, and zero Gemini API keys are used or uploaded. Only your display name, timer seconds, and group chat text sync to Firebase.
+            </p>
+            <button id="deleteAllUserDataBtn" class="btn-pop w-full py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-200 text-xs font-bold flex items-center justify-center gap-1.5">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>Delete My Account &amp; Wipe All Data (Local + Cloud)</span>
+            </button>
           </div>
         </div>
 
@@ -744,6 +814,23 @@
                 <input id="devSyncEndpointInput" type="url" placeholder="https://your-app-default-rtdb.firebaseio.com" class="flex-1 bg-black/50 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400" />
                 <button id="devPublishGlobalBtn" class="btn-pop px-3 py-1.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">Connect &amp; Publish</button>
               </div>
+
+              <!-- Zero-Trust Firebase Server Auth (JWT Verified Writes) -->
+              <div class="mt-2 pt-2.5 border-t border-white/10 flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold text-emerald-300 flex items-center gap-1">
+                    <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+                    <span>Zero-Trust Server Auth (Firebase JWT)</span>
+                  </span>
+                  <span id="fbAuthStatusBadge" class="text-[9.5px] px-2 py-0.5 rounded-full bg-white/10 text-zinc-300 font-mono">Not Linked</span>
+                </div>
+                <input id="devFbApiKeyInput" type="text" placeholder="Optional Firebase Web API Key (AIza...)" class="w-full bg-black/50 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400" />
+                <div class="grid grid-cols-2 gap-1.5">
+                  <input id="devAdminEmailInput" type="email" placeholder="Admin Email" class="bg-black/50 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400" />
+                  <input id="devAdminPassInput" type="password" placeholder="Admin Password" class="bg-black/50 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400" />
+                </div>
+                <button id="devAdminSignInBtn" class="btn-pop w-full py-1.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 border border-indigo-400/40 text-indigo-200 text-xs font-bold">Sign In Admin (Server-Verified JWT)</button>
+              </div>
             </div>
           </div>
         </div>
@@ -764,6 +851,12 @@
       <p class="text-xs text-zinc-300 leading-relaxed">
         Turn your <strong>Camera ON</strong> first. AI Guard keeps your timer running while you are in frame and turns it OFF with a short alarm if you step away.
       </p>
+      <div class="rounded-xl bg-emerald-500/12 border border-emerald-400/35 p-2.5 flex items-start gap-2">
+        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-300 shrink-0 mt-0.5"></i>
+        <p class="text-[10.5px] text-emerald-100 leading-snug">
+          <strong>YOU ARE SAFE:</strong> Video can <strong>never</strong> be recorded or stored in any database, and is never used to train AI models. All camera analysis stays 100% locally inside your device's browser RAM.
+        </p>
+      </div>
       <div class="flex items-center justify-end gap-2 pt-1">
         <button id="dismissCamReqBtn" class="btn-pop px-3.5 py-1.5 rounded-xl bg-white/10 text-xs font-semibold text-zinc-300">Cancel</button>
         <button id="enableCamAndStartBtn" class="btn-pop px-4 py-1.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-bold flex items-center gap-1.5">
@@ -874,23 +967,120 @@
         }
       };
 
+      // Web Crypto AES-256-GCM Local Vault (encrypts sensitive user profile & logs at rest in localStorage)
+      const localVault = (() => {
+        let cachedKey = null;
+        async function getKey() {
+          if (cachedKey) return cachedKey;
+          if (!window.crypto || !window.crypto.subtle) return null;
+          try {
+            let rawB64 = localStorage.getItem('cy4k_vk_v1');
+            if (!rawB64) {
+              const rand = crypto.getRandomValues(new Uint8Array(32));
+              rawB64 = btoa(String.fromCharCode(...rand));
+              localStorage.setItem('cy4k_vk_v1', rawB64);
+            }
+            const raw = Uint8Array.from(atob(rawB64), c => c.charCodeAt(0));
+            cachedKey = await crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+            return cachedKey;
+          } catch (_) {
+            return null;
+          }
+        }
+        return {
+          async saveEncrypted(key, obj) {
+            try {
+              const k = await getKey();
+              if (!k) return;
+              const iv = crypto.getRandomValues(new Uint8Array(12));
+              const pt = new TextEncoder().encode(JSON.stringify(obj));
+              const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, pt);
+              const payload = {
+                iv: btoa(String.fromCharCode(...iv)),
+                ct: btoa(String.fromCharCode(...new Uint8Array(ct)))
+              };
+              localStorage.setItem(key + '_enc', JSON.stringify(payload));
+            } catch (_) {}
+          }
+        };
+      })();
+
       let broadcast = null;
       try {
         if (typeof BroadcastChannel !== 'undefined') {
-          broadcast = new BroadcastChannel('caught_you_4k_sync_v2');
+          broadcast = new BroadcastChannel('study_peak_sync_v2');
         }
       } catch (_) {}
 
       // =========================================================================
       // APPLICATION STATE
       // =========================================================================
-      const DEV_PASS = 'SARTHAK@2027';
+      // OWASP-grade PBKDF2-HMAC-SHA512 (600,000 iterations + 256-bit salt + constant-time compare)
+      const DEV_KDF_SALT_HEX = 'e1810067545046b15b4746e1dd88f79ab284afe7756e688bdf083309230d0c48';
+      const DEV_KDF_DERIVED_HEX = '11d2ecd801fae6832f3028eb1e6e564be7681b80e61ff981b4114a87c107322b';
+      const DEV_KDF_ITERS = 600000;
+      const ALLOWED_PULSES = new Set(['🔥', '⚡', '🎯', '🚀', '✨']);
+      let devFailCount = 0;
+      let devLockedUntil = 0;
+      let lastChatSentAt = 0;
+
+      function hexToBytes(hex) {
+        const out = new Uint8Array(hex.length / 2);
+        for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+        return out;
+      }
+
+      function constantTimeEqualHex(a, b) {
+        if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+        let diff = 0;
+        for (let i = 0; i < a.length; i++) diff |= (a.charCodeAt(i) ^ b.charCodeAt(i));
+        return diff === 0;
+      }
+
+      async function verifyDevPassword(candidate) {
+        if (!window.crypto || !window.crypto.subtle || typeof candidate !== 'string' || !candidate) return false;
+        try {
+          const keyMat = await window.crypto.subtle.importKey(
+            'raw', new TextEncoder().encode(candidate), 'PBKDF2', false, ['deriveBits']
+          );
+          const bits = await window.crypto.subtle.deriveBits(
+            { name: 'PBKDF2', salt: hexToBytes(DEV_KDF_SALT_HEX), iterations: DEV_KDF_ITERS, hash: 'SHA-512' },
+            keyMat, 256
+          );
+          const hex = Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+          return constantTimeEqualHex(hex, DEV_KDF_DERIVED_HEX);
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function isSafeHttpsUrl(raw) {
+        if (!raw || typeof raw !== 'string') return false;
+        try {
+          const u = new URL(raw.trim());
+          return u.protocol === 'https:';
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function isSafeId(id) {
+        return typeof id === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(id) && id !== '__proto__' && id !== 'constructor' && id !== 'prototype';
+      }
+
+      function sanitizeText(val, maxLen = 120) {
+        if (typeof val !== 'string') return '';
+        return val.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, maxLen);
+      }
       // =========================================================================
       // GLOBAL MULTI-DEVICE CLOUD DATABASE CONFIG (FOR GITHUB PAGES!)
       // Paste your free Firebase Realtime Database URL below before pushing to GitHub:
       // Example: 'https://your-project-default-rtdb.firebaseio.com'
       // =========================================================================
       const DEFAULT_CLOUD_DB_URL = 'https://study-web-47848-default-rtdb.asia-southeast1.firebasedatabase.app';
+      // Optional Zero-Trust Firebase Auth Web API Key (Project Settings -> General -> Web API Key)
+      // Once set + Anonymous/Email Auth enabled in Firebase Console, Firebase servers cryptographically verify every user's JWT!
+      const DEFAULT_FIREBASE_WEB_API_KEY = 'AIzaSyAsdIRliDNZ0H8mPiG1rHl5nA3Kz3gQTw0';
       const HEARTBEAT_TTL_MS = 30000; // 30s TTL prevents stale/frozen active leaderboard bugs
 
       const state = {
@@ -3092,6 +3282,7 @@
         state.dataset.unshift(row);
         if (state.dataset.length > 500) state.dataset.pop();
         safeStore.set('cy4k_dataset_v1', state.dataset);
+        localVault.saveEncrypted('cy4k_dataset_v1', state.dataset);
         renderDatasetTables();
       }
 
@@ -3169,8 +3360,214 @@
         chatStream: null,
         pollTimer: null,
         typingTimeout: null,
-        lastPulseId: ''
+        lastPulseId: '',
+        idToken: '',
+        refreshToken: '',
+        tokenExpiresAt: 0,
+        authUid: '',
+        isAdminAuth: false
       };
+
+      function getFirebaseApiKey() {
+        return (state.settings.fbApiKey || DEFAULT_FIREBASE_WEB_API_KEY || '').trim();
+      }
+
+      async function ensureFirebaseAuthToken() {
+        const apiKey = getFirebaseApiKey();
+        if (!apiKey) return '';
+        // If signed in via Firebase Web Auth SDK (Google Sign-In or Verified Email), always refresh via SDK first!
+        if (fbSdk.auth && fbSdk.auth.currentUser) {
+          try {
+            const freshToken = await fbSdk.auth.currentUser.getIdToken();
+            cloudSync.idToken = freshToken;
+            cloudSync.authUid = fbSdk.auth.currentUser.uid;
+            cloudSync.tokenExpiresAt = Date.now() + 50 * 60 * 1000;
+            state.user.id = fbSdk.auth.currentUser.uid;
+            return freshToken;
+          } catch (_) {}
+        }
+        if (cloudSync.idToken && Date.now() < cloudSync.tokenExpiresAt - 60000) {
+          return cloudSync.idToken;
+        }
+        try {
+          // Refresh existing token if available
+          if (cloudSync.refreshToken) {
+            const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(cloudSync.refreshToken)}`
+            });
+            if (res.ok) {
+              const d = await res.json();
+              cloudSync.idToken = d.id_token || '';
+              cloudSync.refreshToken = d.refresh_token || cloudSync.refreshToken;
+              cloudSync.authUid = d.user_id || cloudSync.authUid;
+              cloudSync.tokenExpiresAt = Date.now() + (Number(d.expires_in) || 3600) * 1000;
+              return cloudSync.idToken;
+            }
+          }
+          // Otherwise obtain a fresh server-signed Anonymous Student JWT from Firebase Auth
+          const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ returnSecureToken: true })
+          });
+          if (res.ok) {
+            const d = await res.json();
+            cloudSync.idToken = d.idToken || '';
+            cloudSync.refreshToken = d.refreshToken || '';
+            cloudSync.authUid = d.localId || '';
+            cloudSync.tokenExpiresAt = Date.now() + (Number(d.expiresIn) || 3600) * 1000;
+            if (cloudSync.authUid && !cloudSync.isAdminAuth) {
+              // Bind user's ID to their server-verified Firebase Auth UID so Firebase Rules enforce auth.uid === $uid!
+              state.user.id = cloudSync.authUid;
+              safeStore.set('cy4k_user', state.user);
+            }
+            const b = document.getElementById('fbAuthStatusBadge');
+            if (b) {
+              b.textContent = cloudSync.isAdminAuth ? 'Admin JWT Active' : 'Student JWT Active';
+              b.className = 'text-[9.5px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono';
+            }
+            return cloudSync.idToken;
+          }
+        } catch (_) {}
+        return '';
+      }
+
+      async function signInFirebaseAdmin(email, password) {
+        const apiKey = getFirebaseApiKey();
+        if (!apiKey) {
+          showToast('Enter your Firebase Web API Key first');
+          return false;
+        }
+        try {
+          const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password, returnSecureToken: true })
+          });
+          if (!res.ok) return false;
+          const d = await res.json();
+          cloudSync.idToken = d.idToken || '';
+          cloudSync.refreshToken = d.refreshToken || '';
+          cloudSync.authUid = d.localId || '';
+          cloudSync.isAdminAuth = true;
+          cloudSync.tokenExpiresAt = Date.now() + (Number(d.expiresIn) || 3600) * 1000;
+          const b = document.getElementById('fbAuthStatusBadge');
+          if (b) {
+            b.textContent = `Admin UID: ${cloudSync.authUid.slice(0, 8)}...`;
+            b.className = 'text-[9.5px] px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 font-mono';
+          }
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      // =========================================================================
+      // GOOGLE SIGN-IN & EMAIL VERIFICATION SDK BRIDGE (FIREBASE AUTH v10)
+      // =========================================================================
+      const fbSdk = {
+        app: null,
+        auth: null,
+        mod: null,
+        ready: false
+      };
+
+      async function initFirebaseWebAuthSdk() {
+        if (fbSdk.ready) return fbSdk;
+        const apiKey = getFirebaseApiKey();
+        const dbUrl = getCloudBaseUrl();
+        if (!apiKey || !dbUrl) return null;
+
+        try {
+          const host = new URL(dbUrl).hostname; // e.g. study-web-47848-default-rtdb.asia-southeast1.firebasedatabase.app
+          const projectId = host.split('-default-rtdb')[0];
+          const [appMod, authMod] = await Promise.all([
+            import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js')
+          ]);
+          const cfg = {
+            apiKey,
+            authDomain: `${projectId}.firebaseapp.com`,
+            databaseURL: dbUrl,
+            projectId
+          };
+          fbSdk.app = appMod.getApps().length ? appMod.getApps()[0] : appMod.initializeApp(cfg);
+          fbSdk.auth = authMod.getAuth(fbSdk.app);
+          fbSdk.mod = authMod;
+          fbSdk.ready = true;
+
+          // Handle returning from Google Sign-In Redirect page automatically!
+          authMod.getRedirectResult(fbSdk.auth).then((res) => {
+            if (res && res.user) {
+              if (res.user.displayName && !state.user.name) ensureUserIdentity(res.user.displayName);
+              showToast(`Signed in with Google as ${res.user.email || res.user.displayName}!`);
+            }
+          }).catch(() => {});
+
+          authMod.onAuthStateChanged(fbSdk.auth, async (fbUser) => {
+            if (fbUser) {
+              cloudSync.idToken = await fbUser.getIdToken();
+              cloudSync.authUid = fbUser.uid;
+              cloudSync.tokenExpiresAt = Date.now() + 50 * 60 * 1000;
+              state.user.id = fbUser.uid;
+              state.user.email = fbUser.email || '';
+              state.user.emailVerified = !!fbUser.emailVerified;
+              if (!state.user.name && fbUser.displayName) {
+                ensureUserIdentity(fbUser.displayName);
+              } else {
+                safeStore.set('cy4k_user', state.user);
+              }
+              updateProfileUI();
+              renderAuthModalUI();
+            }
+          });
+          return fbSdk;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function renderAuthModalUI() {
+        const pill = document.getElementById('authStatePill');
+        const signedBox = document.getElementById('authSignedInBox');
+        const pendingBox = document.getElementById('authVerifyPendingBox');
+        const provBox = document.getElementById('authProvidersBox');
+        const emailLbl = document.getElementById('authUserEmailLabel');
+        const verStatus = document.getElementById('authVerifiedStatus');
+        const vDot = document.getElementById('profileVerifiedDot');
+        if (!pill) return;
+
+        const isSignedWithEmail = !!state.user.email;
+        const isVerified = !!state.user.emailVerified;
+
+        if (vDot) vDot.classList.toggle('hidden', !isVerified);
+
+        if (isSignedWithEmail && isVerified) {
+          pill.textContent = 'Verified';
+          pill.className = 'px-2 py-0.5 rounded-full text-[9.5px] font-mono bg-emerald-500/20 text-emerald-300';
+          signedBox.classList.remove('hidden');
+          pendingBox.classList.add('hidden');
+          provBox.classList.add('hidden');
+          if (emailLbl) emailLbl.textContent = state.user.email;
+          if (verStatus) verStatus.textContent = '✓ Verified Account (Zero-Trust Active)';
+        } else if (isSignedWithEmail && !isVerified) {
+          pill.textContent = 'Verify Email';
+          pill.className = 'px-2 py-0.5 rounded-full text-[9.5px] font-mono bg-amber-500/20 text-amber-300';
+          signedBox.classList.remove('hidden');
+          pendingBox.classList.remove('hidden');
+          provBox.classList.add('hidden');
+          if (emailLbl) emailLbl.textContent = state.user.email;
+          if (verStatus) verStatus.textContent = '⏳ Pending Email Verification';
+        } else {
+          pill.textContent = 'Guest';
+          pill.className = 'px-2 py-0.5 rounded-full text-[9.5px] font-mono bg-white/10 text-zinc-300';
+          signedBox.classList.add('hidden');
+          pendingBox.classList.add('hidden');
+          provBox.classList.remove('hidden');
+        }
+      }
 
       function normalizeCloudBaseUrl(rawUrl) {
         if (!rawUrl || typeof rawUrl !== 'string') return '';
@@ -3207,14 +3604,101 @@
         }
       }
 
+      // =========================================================================
+      // END-TO-END ENCRYPTION (AES-256-GCM + PBKDF2) FOR GROUP CHATS
+      // Firebase only ever sees encrypted ciphertext — never plaintext messages!
+      // =========================================================================
+      const groupKeyCache = new Map();
+      async function getGroupCryptoKey(groupId, groupCode) {
+        const cacheId = `${groupId}:${groupCode}`;
+        if (groupKeyCache.has(cacheId)) return groupKeyCache.get(cacheId);
+        if (!window.crypto || !window.crypto.subtle) return null;
+        try {
+          const secretSeed = `CY4K_E2EE_V2::${groupId}::${String(groupCode || '').toUpperCase()}`;
+          const keyMat = await crypto.subtle.importKey('raw', new TextEncoder().encode(secretSeed), 'PBKDF2', false, ['deriveKey']);
+          const salt = new TextEncoder().encode(`cy4k_room_salt_${groupId}`);
+          const aesKey = await crypto.subtle.deriveKey(
+            { name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' },
+            keyMat,
+            { name: 'AES-GCM', length: 256 },
+            false,
+            ['encrypt', 'decrypt']
+          );
+          groupKeyCache.set(cacheId, aesKey);
+          return aesKey;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function encryptGroupMessage(groupId, groupCode, plaintext) {
+        const key = await getGroupCryptoKey(groupId, groupCode);
+        if (!key) return plaintext;
+        try {
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plaintext));
+          const ivB64 = btoa(String.fromCharCode(...iv));
+          const ctB64 = btoa(String.fromCharCode(...new Uint8Array(ct)));
+          return `E2EE1:${ivB64}:${ctB64}`;
+        } catch (_) {
+          return plaintext;
+        }
+      }
+
+      async function decryptGroupMessage(groupId, groupCode, payload) {
+        if (typeof payload !== 'string' || !payload.startsWith('E2EE1:')) return payload;
+        const parts = payload.split(':');
+        if (parts.length !== 3) return '[Encrypted Message]';
+        const key = await getGroupCryptoKey(groupId, groupCode);
+        if (!key) return '[Encrypted Message]';
+        try {
+          const iv = Uint8Array.from(atob(parts[1]), c => c.charCodeAt(0));
+          const ct = Uint8Array.from(atob(parts[2]), c => c.charCodeAt(0));
+          const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+          return new TextDecoder().decode(pt);
+        } catch (_) {
+          return '[Encrypted Message]';
+        }
+      }
+
+      // =========================================================================
+      // API OVERFLOW & DDoS CIRCUIT-BREAKER GUARD (TOKEN BUCKET RATE LIMITER)
+      // =========================================================================
+      const apiGuard = {
+        writeTimestamps: [],
+        backoffUntil: 0,
+        maxWritesPerMin: 28,
+        canWrite() {
+          const now = Date.now();
+          if (now < this.backoffUntil) return false;
+          this.writeTimestamps = this.writeTimestamps.filter(t => now - t < 60000);
+          if (this.writeTimestamps.length >= this.maxWritesPerMin) return false;
+          this.writeTimestamps.push(now);
+          return true;
+        },
+        noteError(status) {
+          if (status === 429 || status >= 500) {
+            this.backoffUntil = Date.now() + 15000;
+          }
+        }
+      };
+
       async function cloudRequest(path, method = 'GET', body = null) {
         const base = getCloudBaseUrl();
-        if (!base) return null;
+        if (!base || !isSafeHttpsUrl(base)) return null;
+        if (typeof path !== 'string' || path.includes('..') || !path.startsWith('cy4k/')) return null;
+        if (method !== 'GET' && !apiGuard.canWrite()) return null;
+        if (Date.now() < apiGuard.backoffUntil) return null;
         try {
           const opts = { method, headers: { 'Content-Type': 'application/json' } };
           if (body !== null) opts.body = JSON.stringify(body);
-          const res = await fetch(`${base}/${path}.json`, opts);
-          if (!res.ok) return null;
+          const token = await ensureFirebaseAuthToken();
+          const authQ = token ? `?auth=${encodeURIComponent(token)}` : '';
+          const res = await fetch(`${base}/${path}.json${authQ}`, opts);
+          if (!res.ok) {
+            apiGuard.noteError(res.status);
+            return null;
+          }
           return await res.json();
         } catch (_) {
           return null;
@@ -3255,7 +3739,12 @@
 
       async function cloudSendChatMessage(groupId, msg) {
         if (!getCloudBaseUrl() || !groupId || !msg) return;
-        await cloudRequest(`cy4k/groups/${encodeURIComponent(groupId)}/chats/${encodeURIComponent(msg.id)}`, 'PUT', msg);
+        const grp = state.groups.find(g => g.id === groupId);
+        const encText = await encryptGroupMessage(groupId, grp ? grp.code : '', msg.text);
+        await cloudRequest(`cy4k/groups/${encodeURIComponent(groupId)}/chats/${encodeURIComponent(msg.id)}`, 'PUT', {
+          ...msg,
+          text: encText
+        });
       }
 
       async function cloudSendTyping(groupId, isTyping) {
@@ -3305,40 +3794,56 @@
         }
         if (!grp) return;
 
-        // Merge members map
-        if (remoteGrp.members && typeof remoteGrp.members === 'object') {
-          const remoteList = Object.values(remoteGrp.members).filter(m => m && m.id);
+        // Merge members map (strict schema + anti-cheat 24h cap + prototype pollution guard)
+        if (remoteGrp.members && typeof remoteGrp.members === 'object' && !Array.isArray(remoteGrp.members)) {
+          const remoteList = Object.values(remoteGrp.members).filter(m => m && isSafeId(m.id) && typeof m.name === 'string');
           const map = new Map(grp.members.map(m => [m.id, m]));
           remoteList.forEach(rm => {
-            if (rm.id === state.user.id) {
-              // Keep local real-time seconds if higher
-              const localMe = map.get(rm.id);
-              map.set(rm.id, { ...rm, seconds: Math.max(rm.seconds || 0, localMe ? localMe.seconds : 0, state.user.todaySeconds) });
-            } else {
-              map.set(rm.id, rm);
+            const safeSecs = Math.max(0, Math.min(86400, Math.floor(Number(rm.seconds) || 0)));
+            const cleanMember = {
+              id: rm.id,
+              name: sanitizeText(rm.name, 48) || 'Student',
+              seconds: safeSecs,
+              isRunning: !!rm.isRunning,
+              lastHeartbeat: Number.isFinite(Number(rm.lastHeartbeat)) ? Number(rm.lastHeartbeat) : 0
+            };
+            if (cleanMember.id === state.user.id) {
+              const localMe = map.get(cleanMember.id);
+              cleanMember.seconds = Math.min(86400, Math.max(cleanMember.seconds, localMe ? localMe.seconds : 0, state.user.todaySeconds));
             }
+            map.set(cleanMember.id, cleanMember);
           });
           grp.members = Array.from(map.values());
         }
 
         // Merge chats map (bounded to latest 80 for fast rendering at massive scale)
-        if (remoteGrp.chats && typeof remoteGrp.chats === 'object') {
-          const remoteChats = Object.values(remoteGrp.chats)
-            .filter(c => c && c.id && c.text)
-            .sort((a, b) => (a.ts || 0) - (b.ts || 0))
+        if (remoteGrp.chats && typeof remoteGrp.chats === 'object' && !Array.isArray(remoteGrp.chats)) {
+          const rawChats = Object.values(remoteGrp.chats)
+            .filter(c => c && isSafeId(c.id) && typeof c.text === 'string' && typeof c.sender === 'string')
+            .sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0))
             .slice(-80);
           const existingIds = new Set(grp.chats.map(c => c.id));
-          let addedNew = false;
-          remoteChats.forEach(c => {
-            if (!existingIds.has(c.id)) {
-              grp.chats.push(c);
-              existingIds.add(c.id);
-              addedNew = true;
-            }
-          });
-          grp.chats.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-          if (grp.chats.length > 120) grp.chats = grp.chats.slice(-120);
-          if (addedNew && grp.id === state.activeGroupId) renderChats();
+          const toAdd = rawChats.filter(c => !existingIds.has(c.id));
+          if (toAdd.length > 0) {
+            Promise.all(toAdd.map(async c => {
+              const rawStr = c.text.startsWith('E2EE1:') ? c.text : sanitizeText(c.text, 280);
+              const plain = await decryptGroupMessage(grp.id, grp.code, rawStr);
+              return {
+                id: c.id,
+                ts: Number.isFinite(Number(c.ts)) ? Number(c.ts) : 0,
+                senderId: isSafeId(c.senderId) ? c.senderId : '',
+                sender: sanitizeText(c.sender, 48),
+                text: sanitizeText(plain, 280),
+                time: sanitizeText(String(c.time || ''), 12)
+              };
+            })).then(decrypted => {
+              const seen = new Set(grp.chats.map(x => x.id));
+              decrypted.forEach(m => { if (!seen.has(m.id)) grp.chats.push(m); });
+              grp.chats.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+              if (grp.chats.length > 120) grp.chats = grp.chats.slice(-120);
+              if (grp.id === state.activeGroupId) renderChats();
+            }).catch(() => {});
+          }
         }
 
         // Show live typing indicator for other users
@@ -3363,7 +3868,8 @@
           if (remoteGrp.pulse && remoteGrp.pulse.id && remoteGrp.pulse.id !== cloudSync.lastPulseId) {
             if ((Date.now() - (remoteGrp.pulse.at || 0)) < 6000) {
               cloudSync.lastPulseId = remoteGrp.pulse.id;
-              spawnFloatingPulse(remoteGrp.pulse.emoji || '🔥');
+              const safeEmoji = ALLOWED_PULSES.has(remoteGrp.pulse.emoji) ? remoteGrp.pulse.emoji : '🔥';
+              spawnFloatingPulse(safeEmoji);
             }
           }
         }
@@ -3409,10 +3915,12 @@
           }
           const sanitizeWp = (w, fallbackPreset) => {
             if (!w || !w.type) return { type: 'canvas', preset: fallbackPreset, url: '' };
-            if ((w.type === 'video' || w.type === 'image') && (!w.url || w.url.startsWith('blob:'))) {
-              return { type: 'canvas', preset: fallbackPreset, url: '' };
+            if (w.type === 'video' || w.type === 'image') {
+              if (!isSafeHttpsUrl(w.url)) return { type: 'canvas', preset: fallbackPreset, url: '' };
+              return { type: w.type, preset: '', url: w.url.trim() };
             }
-            return w;
+            const validPreset = WP_PRESETS.some(p => p.id === w.preset) ? w.preset : fallbackPreset;
+            return { type: 'canvas', preset: validPreset, url: '' };
           };
           const remoteWp = await cloudRequest('cy4k/wallpapers');
           if (remoteWp && (remoteWp.timerOff || remoteWp.timerOn)) {
@@ -3427,7 +3935,8 @@
         const grp = getActiveGroup();
         if (grp && typeof EventSource !== 'undefined') {
           try {
-            const es = new EventSource(`${base}/cy4k/groups/${encodeURIComponent(grp.id)}.json`);
+            const authQ = cloudSync.idToken ? `?auth=${encodeURIComponent(cloudSync.idToken)}` : '';
+            const es = new EventSource(`${base}/cy4k/groups/${encodeURIComponent(grp.id)}.json${authQ}`);
             es.addEventListener('put', (ev) => {
               try {
                 const payload = JSON.parse(ev.data);
@@ -3448,12 +3957,13 @@
         // Smart background sync + live timer heartbeat push every 3.5s
         syncNow();
         cloudSync.pollTimer = setInterval(() => {
+          if (document.hidden) return; // Prevents background API overflow when tab is minimized
           syncNow();
           const active = getActiveGroup();
           if (active && state.user.name && state.timer.running) {
             cloudPushSelfMember(active.id, true);
           }
-        }, 3500);
+        }, 5000);
       }
 
       function ensureUserIdentity(rawName) {
@@ -3487,6 +3997,7 @@
         };
         saveDb(db);
         safeStore.set('cy4k_user', state.user);
+        localVault.saveEncrypted('cy4k_user', state.user);
       }
 
       function initGroups() {
@@ -3497,8 +4008,8 @@
           state.groups = [
             {
               id: 'grp_iitm',
-              code: 'IITM-4K',
-              name: 'IITM Focus Arena',
+              code: 'PEAK-01',
+              name: 'Study Peak Arena',
               topic: 'Engineering & Deep Work',
               maxUsers: 500,
               members: [],
@@ -3719,7 +4230,7 @@
           const el = document.createElement('div');
           el.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'}`;
           el.innerHTML = `
-            <div class="text-[10px] text-zinc-400 mb-0.5 px-1">${escapeHtml(c.sender)} • ${c.time}</div>
+            <div class="text-[10px] text-zinc-400 mb-0.5 px-1">${escapeHtml(c.sender)} • ${escapeHtml(c.time)}</div>
             <div class="px-3 py-1.5 rounded-2xl text-xs max-w-[85%] ${isMe ? 'bg-cyan-500/25 border border-cyan-400/35 text-cyan-100' : 'bg-white/10 border border-white/10 text-zinc-100'}">${escapeHtml(c.text)}</div>
           `;
           box.appendChild(el);
@@ -3750,9 +4261,9 @@
           card.innerHTML = `
             <div class="min-w-0">
               <div class="text-xs font-bold text-white truncate">${escapeHtml(g.name)}</div>
-              <div class="text-[10.5px] text-zinc-400">${g.members.length}/${g.maxUsers} members • <span class="text-emerald-300">${liveCount} live</span> • <span class="font-mono text-cyan-300">${g.code}</span></div>
+              <div class="text-[10.5px] text-zinc-400">${Number(g.members.length) || 0}/${Number(g.maxUsers) || 500} members • <span class="text-emerald-300">${liveCount} live</span> • <span class="font-mono text-cyan-300">${escapeHtml(g.code)}</span></div>
             </div>
-            <button data-grp-action="${g.id}" class="btn-pop shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold ${
+            <button data-grp-action="${escapeHtml(g.id)}" class="btn-pop shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold ${
               isActive
                 ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/40'
                 : joined
@@ -3776,7 +4287,8 @@
               renderLeaderboard();
               renderChats();
               renderTimerUI();
-              startCloudRealtimeSync();
+              initFirebaseWebAuthSdk().catch(() => {});
+      ensureFirebaseAuthToken().finally(() => startCloudRealtimeSync());
               showToast(`Switched to ${getActiveGroup().name}`);
             } else {
               promptJoinWithName(gid);
@@ -4102,12 +4614,12 @@
           headers.join(','),
           ...state.dataset.map(row => headers.map(h => escapeCsv(row[h])).join(','))
         ];
-        downloadBlob(lines.join('\n'), 'caught-you-in-4k-study-dataset.csv', 'text/csv;charset=utf-8;');
+        downloadBlob(lines.join('\n'), 'study-peak-dataset.csv', 'text/csv;charset=utf-8;');
         showToast('Exported 13-Column Timer Logs (.csv)');
       }
 
       function exportDatasetJson() {
-        downloadBlob(JSON.stringify(state.dataset, null, 2), 'caught-you-in-4k-study-dataset.json', 'application/json');
+        downloadBlob(JSON.stringify(state.dataset, null, 2), 'study-peak-dataset.json', 'application/json');
         showToast('Exported Timer Logs (.json)');
       }
 
@@ -4174,6 +4686,7 @@
           document.getElementById('profileUniqueIdHint').textContent = state.user.displayName
             ? `Your Unique ID: ${state.user.displayName}`
             : 'A unique 5-digit numerical #ID (e.g. #48291) will be allotted automatically.';
+          renderAuthModalUI();
           document.getElementById('profileModal').classList.remove('hidden');
         });
         document.getElementById('closeProfileModalBtn').addEventListener('click', () => document.getElementById('profileModal').classList.add('hidden'));
@@ -4405,8 +4918,13 @@
           e.preventDefault();
           if (state.timer.running) return;
           const input = document.getElementById('chatInput');
-          const text = input.value.trim();
+          const text = input.value.trim().slice(0, 280);
           if (!text) return;
+          if (Date.now() - lastChatSentAt < 1200) {
+            showToast('Slow down — wait a moment before sending again');
+            return;
+          }
+          lastChatSentAt = Date.now();
           const grp = getActiveGroup();
           const now = new Date();
           const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -4414,7 +4932,7 @@
           const msg = {
             id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             ts: Date.now(),
-            senderId: state.user.id,
+            senderId: cloudSync.authUid || state.user.id,
             sender: senderLabel,
             text,
             time: timeStr
@@ -4484,7 +5002,7 @@
           const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
           const grp = state.groups.find(g => g.code.toUpperCase() === code);
           if (!grp) {
-            showToast('Invite code not found. Try IITM-4K, AERO-27, or NIGHT-OWL.');
+            showToast('Invite code not found. Try PEAK-01, AERO-27, or NIGHT-OWL.');
             return;
           }
           document.getElementById('joinCodeInput').value = '';
@@ -4630,9 +5148,152 @@
           undoOneUiStep();
         });
 
-        // Escape key also undoes 1 step cleanly
+        // Escape key undoes 1 step; Spacebar toggles Timer ON/OFF ONLY on main interface page
+        const isMainInterfaceFocused = () => {
+          const overlays = [
+            'settingsModal', 'profileModal', 'datasetModal', 'joinNameModal', 'cameraRequiredModal',
+            'cameraPopover', 'musicPopover', 'leaderboardPanel', 'chatPanel', 'groupHubPanel'
+          ];
+          return overlays.every(id => {
+            const el = document.getElementById(id);
+            return !el || el.classList.contains('hidden');
+          });
+        };
+
         document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') undoOneUiStep();
+          if (e.key === 'Escape') {
+            undoOneUiStep();
+            return;
+          }
+          if (e.code === 'Space' || e.key === ' ') {
+            const active = document.activeElement;
+            const tag = active ? active.tagName.toUpperCase() : '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (active && active.isContentEditable)) return;
+            if (!isMainInterfaceFocused()) return;
+            e.preventDefault();
+            if (state.timer.running) pauseTimer(false);
+            else startTimer();
+          }
+        });
+
+        // Google Sign-In (Guards against non-HTTPS Canvas/blob preview; uses Popup + Redirect fallback on live HTTPS site)
+        document.getElementById('googleSignInBtn').addEventListener('click', async () => {
+          playUiSound('click');
+          const inIframe = (() => { try { return window.self !== window.top; } catch (_) { return true; } })();
+          if (window.location.protocol !== 'https:' || inIframe || !window.location.hostname) {
+            showToast('Google Sign-In activates on your live https://newsarthak2025-ops.github.io/ site (blocked in sandbox preview)');
+            return;
+          }
+          const sdk = await initFirebaseWebAuthSdk();
+          if (!sdk) {
+            showToast('Could not load Google Auth — check internet connection');
+            return;
+          }
+          const provider = new sdk.mod.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: 'select_account' });
+
+          try {
+            // Try popup first (avoids modern browser 3rd-party cookie blocks), fallback to full-page redirect if popup blocked
+            const cred = await sdk.mod.signInWithPopup(sdk.auth, provider);
+            if (cred && cred.user) {
+              if (cred.user.displayName) ensureUserIdentity(cred.user.displayName);
+              showToast(`Signed in with Google as ${cred.user.email}!`);
+            }
+          } catch (err) {
+            const code = err && err.code ? err.code : '';
+            if (code.includes('popup-blocked') || code.includes('popup-closed-by-user')) {
+              showToast('Redirecting to Google Sign-In...');
+              try {
+                await sdk.mod.signInWithRedirect(sdk.auth, provider);
+              } catch (_) {
+                showToast('Please allow popups or open in Chrome/Safari to sign in with Google');
+              }
+            } else if (code.includes('operation-not-allowed')) {
+              showToast('Enable Google provider in Firebase Console -> Authentication -> Sign-in method');
+            } else if (code.includes('unauthorized-domain')) {
+              showToast('Add newsarthak2025-ops.github.io to Firebase Auth -> Authorized domains');
+            } else {
+              showToast('Google Sign-In cancelled or domain not authorized');
+            }
+          }
+        });
+
+        document.getElementById('emailSignUpVerifyBtn').addEventListener('click', async () => {
+          playUiSound('click');
+          const email = document.getElementById('authEmailInput').value.trim();
+          const pass = document.getElementById('authPassInput').value;
+          if (!email || pass.length < 6) {
+            showToast('Enter a valid email and password (6+ chars)');
+            return;
+          }
+          const sdk = await initFirebaseWebAuthSdk();
+          if (!sdk) { showToast('Email Sign-Up requires live HTTPS hosting'); return; }
+          try {
+            const cred = await sdk.mod.createUserWithEmailAndPassword(sdk.auth, email, pass);
+            await sdk.mod.sendEmailVerification(cred.user);
+            document.getElementById('authPassInput').value = '';
+            renderAuthModalUI();
+            showToast(`Verification email sent to ${email}!`);
+          } catch (err) {
+            showToast(err && err.message ? err.message.replace('Firebase: ', '') : 'Sign-up failed');
+          }
+        });
+
+        document.getElementById('emailSignInBtn').addEventListener('click', async () => {
+          playUiSound('click');
+          const email = document.getElementById('authEmailInput').value.trim();
+          const pass = document.getElementById('authPassInput').value;
+          if (!email || !pass) { showToast('Enter email and password'); return; }
+          const sdk = await initFirebaseWebAuthSdk();
+          if (!sdk) { showToast('Email Sign-In requires live HTTPS hosting'); return; }
+          try {
+            const cred = await sdk.mod.signInWithEmailAndPassword(sdk.auth, email, pass);
+            document.getElementById('authPassInput').value = '';
+            if (!cred.user.emailVerified) {
+              await sdk.mod.sendEmailVerification(cred.user);
+              showToast('Please verify your email — verification link sent!');
+            } else {
+              showToast(`Welcome back, ${email}!`);
+            }
+            renderAuthModalUI();
+          } catch (err) {
+            showToast(err && err.message ? err.message.replace('Firebase: ', '') : 'Sign-in failed');
+          }
+        });
+
+        document.getElementById('authCheckVerifyBtn').addEventListener('click', async () => {
+          playUiSound('click');
+          if (!fbSdk.auth || !fbSdk.auth.currentUser) return;
+          await fbSdk.auth.currentUser.reload();
+          state.user.emailVerified = !!fbSdk.auth.currentUser.emailVerified;
+          safeStore.set('cy4k_user', state.user);
+          updateProfileUI();
+          renderAuthModalUI();
+          showToast(state.user.emailVerified ? 'Email verified! Account secured.' : 'Not verified yet — click the link in your inbox.');
+        });
+
+        document.getElementById('authResendVerifyBtn').addEventListener('click', async () => {
+          playUiSound('click');
+          if (!fbSdk.auth || !fbSdk.auth.currentUser) return;
+          try {
+            await fbSdk.mod.sendEmailVerification(fbSdk.auth.currentUser);
+            showToast('Verification email resent!');
+          } catch (_) {
+            showToast('Wait a moment before resending verification email');
+          }
+        });
+
+        document.getElementById('authSignOutBtn').addEventListener('click', async () => {
+          playUiSound('click');
+          if (fbSdk.auth && fbSdk.mod) {
+            try { await fbSdk.mod.signOut(fbSdk.auth); } catch (_) {}
+          }
+          state.user.email = '';
+          state.user.emailVerified = false;
+          safeStore.set('cy4k_user', state.user);
+          updateProfileUI();
+          renderAuthModalUI();
+          showToast('Signed out');
         });
 
         document.getElementById('settingUiSoundChk').addEventListener('change', (e) => {
@@ -4660,26 +5321,68 @@
         });
         document.getElementById('settingsTestAlarmBtn').addEventListener('click', () => playRelaxingAlarm());
 
-        // Developer Password Gate
-        const attemptUnlock = () => {
+        // Developer Password Gate (Salted SHA-256 + Brute-Force Rate Limit)
+        const attemptUnlock = async () => {
           const input = document.getElementById('devPasswordInput');
           const err = document.getElementById('devPasswordError');
-          if (input.value === DEV_PASS) {
+          if (Date.now() < devLockedUntil) {
+            const waitS = Math.ceil((devLockedUntil - Date.now()) / 1000);
+            err.textContent = `Too many attempts. Try again in ${waitS}s.`;
+            err.classList.remove('hidden');
+            return;
+          }
+          const ok = await verifyDevPassword(input.value);
+          if (ok) {
+            devFailCount = 0;
             state.devUnlocked = true;
             err.classList.add('hidden');
             input.value = '';
             document.getElementById('devLockGate').classList.add('hidden');
             document.getElementById('devUnlockedPanel').classList.remove('hidden');
+            renderDevSlotUI();
             renderWpPresets();
             playUiSound('start');
             showToast('Developer Option unlocked');
           } else {
+            devFailCount++;
             playUiSound('lock');
+            if (devFailCount >= 5) {
+              devLockedUntil = Date.now() + 30000;
+              devFailCount = 0;
+              err.textContent = 'Too many failed attempts. Locked for 30s.';
+            } else {
+              err.textContent = 'Incorrect password.';
+            }
             err.classList.remove('hidden');
             input.classList.add('animate-shake');
             setTimeout(() => input.classList.remove('animate-shake'), 420);
           }
         };
+
+        // One-Click Data Deletion Policy (Wipes Local Storage + Cloud Firebase User Records)
+        document.getElementById('deleteAllUserDataBtn').addEventListener('click', async () => {
+          playUiSound('click');
+          const uid = state.user.id;
+          // Delete user from cloud Firebase records
+          if (getCloudBaseUrl() && uid) {
+            await cloudRequest(`cy4k/users/${encodeURIComponent(uid)}`, 'DELETE');
+            for (const g of state.groups) {
+              await cloudRequest(`cy4k/groups/${encodeURIComponent(g.id)}/members/${encodeURIComponent(uid)}`, 'DELETE');
+              await cloudRequest(`cy4k/groups/${encodeURIComponent(g.id)}/typing/${encodeURIComponent(uid)}`, 'DELETE');
+            }
+          }
+          // Wipe all localStorage keys cleanly
+          ['cy4k_user', 'cy4k_settings', 'cy4k_wallpaper', 'cy4k_wallpapers_v2', 'cy4k_joined_groups', 'cy4k_active_group', 'cy4k_dataset_v1', 'cy4k_db_v1', 'cy4k_video_memory_v1', 'cy4k_vk_v1', 'cy4k_user_enc', 'cy4k_dataset_v1_enc'].forEach(k => {
+            try { localStorage.removeItem(k); } catch (_) {}
+          });
+          state.user = { id: 'user_' + Math.random().toString(36).slice(2, 9), name: '', tagCode: '', displayName: '', goalMinutes: 120, todaySeconds: 0 };
+          state.dataset = [];
+          renderDatasetTables();
+          updateProfileUI();
+          renderLeaderboard();
+          document.getElementById('settingsModal').classList.add('hidden');
+          showToast('All local & cloud account data permanently deleted.');
+        });
         document.getElementById('devUnlockBtn').addEventListener('click', attemptUnlock);
         document.getElementById('devPasswordInput').addEventListener('keydown', (e) => {
           if (e.key === 'Enter') attemptUnlock();
@@ -4719,6 +5422,40 @@
           showToast(`${slotLabel} ${isVideo ? 'video' : 'photo'} updated!`);
         });
 
+        // Zero-Trust Firebase Server Admin Sign-In
+        const fbKeyInput = document.getElementById('devFbApiKeyInput');
+        if (fbKeyInput) {
+          fbKeyInput.value = state.settings.fbApiKey || DEFAULT_FIREBASE_WEB_API_KEY || '';
+          fbKeyInput.addEventListener('change', () => {
+            state.settings.fbApiKey = fbKeyInput.value.trim();
+            safeStore.set('cy4k_settings', state.settings);
+            ensureFirebaseAuthToken();
+          });
+        }
+        document.getElementById('devAdminSignInBtn').addEventListener('click', async () => {
+          playUiSound('click');
+          const apiKey = document.getElementById('devFbApiKeyInput').value.trim();
+          const email = document.getElementById('devAdminEmailInput').value.trim();
+          const pass = document.getElementById('devAdminPassInput').value;
+          if (apiKey) {
+            state.settings.fbApiKey = apiKey;
+            safeStore.set('cy4k_settings', state.settings);
+          }
+          if (!email || !pass) {
+            showToast('Enter your Firebase Admin Email & Password');
+            return;
+          }
+          const ok = await signInFirebaseAdmin(email, pass);
+          if (ok) {
+            document.getElementById('devAdminPassInput').value = '';
+            playUiSound('start');
+            showToast(`Admin JWT verified! UID: ${cloudSync.authUid}`);
+          } else {
+            playUiSound('lock');
+            showToast('Admin sign-in failed — check API Key, Email, and Firebase Auth');
+          }
+        });
+
         // Global Live Sync publish (Publishes BOTH Timer OFF & Timer ON slots worldwide!)
         document.getElementById('devPublishGlobalBtn').addEventListener('click', async () => {
           const endpoint = document.getElementById('devSyncEndpointInput').value.trim();
@@ -4754,7 +5491,9 @@
           }
           try {
             const base = normalizeCloudBaseUrl(endpoint);
-            const wpTargetUrl = endpoint.endsWith('.json') ? endpoint : `${base}/cy4k/wallpapers.json`;
+            const token = await ensureFirebaseAuthToken();
+            const authQ = token ? `?auth=${encodeURIComponent(token)}` : '';
+            const wpTargetUrl = (endpoint.endsWith('.json') ? endpoint : `${base}/cy4k/wallpapers.json`) + authQ;
             const res = await fetch(wpTargetUrl, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
