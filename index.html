@@ -893,6 +893,10 @@
                 <span>+ Upload Custom Music (MP3 / Audio)</span>
                 <input id="devMusicFileInput" type="file" accept="audio/mpeg,audio/*" multiple class="hidden" />
               </label>
+              <div class="flex items-center gap-1.5">
+                <input id="devMusicUrlInput" type="url" placeholder="Or paste HTTPS MP3 / audio URL..." class="flex-1 bg-black/50 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400" />
+                <button id="devAddMusicUrlBtn" class="btn-pop px-3 py-1.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/40 text-xs font-semibold text-emerald-200">Add MP3</button>
+              </div>
               <div id="devMusicList" class="flex flex-col gap-1"></div>
             </div>
 
@@ -5685,20 +5689,47 @@
           if (state.activeScreenKey === state.devActiveSlot) syncActiveScreenAudio();
           showToast('Screen custom music cleared');
         });
+        document.getElementById('devAddMusicUrlBtn').addEventListener('click', () => {
+          const inp = document.getElementById('devMusicUrlInput');
+          const url = inp.value.trim();
+          if (!url || !url.startsWith('https://')) {
+            showToast('Please enter a valid https:// MP3 or audio URL');
+            return;
+          }
+          const cfg = state.screens[state.devActiveSlot];
+          const cleanName = decodeURIComponent(url.split('/').pop().split('?')[0] || 'Track').replace(/\.[^.]+$/, '');
+          cfg.musicTracks.push({ id: 'mu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), url, name: cleanName });
+          inp.value = '';
+          persistScreens();
+          renderDevSlotUI();
+          if (state.activeScreenKey === state.devActiveSlot) syncActiveScreenAudio();
+          showToast(`${state.devActiveSlot.replace('screen', 'Screen ')} MP3 added! Click Connect & Publish to save globally.`);
+        });
         document.getElementById('devApplyUrlBtn').addEventListener('click', () => {
           const url = document.getElementById('devMediaUrlInput').value.trim();
           if (!url || !url.startsWith('https://')) {
-            showToast('Please enter a valid https:// video or photo URL');
+            showToast('Please enter a valid https:// video, photo, or MP3 URL');
             return;
           }
+          const isAudio = /\.(mp3|wav|m4a|aac|flac)(\?|$)/i.test(url);
           const isVideo = /\.(mp4|webm|ogg)(\?|$)/i.test(url);
           const cfg = state.screens[state.devActiveSlot];
+          const cleanName = decodeURIComponent(url.split('/').pop().split('?')[0] || 'Track');
+          if (isAudio) {
+            cfg.musicTracks.push({ id: 'mu_' + Date.now(), url, name: cleanName.replace(/\.[^.]+$/, '') });
+            document.getElementById('devMediaUrlInput').value = '';
+            persistScreens();
+            renderDevSlotUI();
+            if (state.activeScreenKey === state.devActiveSlot) syncActiveScreenAudio();
+            showToast(`${state.devActiveSlot.replace('screen', 'Screen ')} MP3 added!`);
+            return;
+          }
           if (isVideo) {
             cfg.type = 'video';
             cfg.url = url;
-            cfg.videoName = 'HTTPS Video';
+            cfg.videoName = cleanName;
           } else {
-            cfg.photos.push({ id: 'ph_' + Date.now(), url, name: 'URL Photo' });
+            cfg.photos.push({ id: 'ph_' + Date.now(), url, name: cleanName });
             cfg.type = 'photos';
           }
           document.getElementById('devMediaUrlInput').value = '';
